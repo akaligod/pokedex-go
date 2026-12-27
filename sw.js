@@ -2,4 +2,4 @@ const C='go-v2';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','app.js','manifest.json','icon-192.png','icon-512.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* newest first, saved copy when offline */
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;e.respondWith(fetch(r).then(s=>{if(s.ok){const x=s.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,x)))}return s}).catch(()=>caches.match(r)))});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;e.respondWith(fetch(r,{cache:'no-cache'}).then(s=>{if(s.ok){const x=s.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,x)))}return s}).catch(()=>caches.match(r)))});

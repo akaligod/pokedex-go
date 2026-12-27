@@ -57,7 +57,8 @@ const BALL={1500:'great',2500:'ultra',10000:'master'};
 const pick=(list,cur)=>`<div class="row">${list.map(([k,n])=>`<button data-sub="${k}" class="${k===cur?'on':''}${C[k]?' ty':''}"${C[k]?` style="--t:${C[k]}"`:''}>${icon(k)}${BALL[k]?`<img class="ball" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${BALL[k]}-ball.png">`:''}${n}</button>`).join('')}</div>`;
 const rows=(a,f)=>`<div class="grid">${a.map(f).join('')}</div>`,pic=x=>x?`<img alt="" src="${esc(x)}">`:'';
 const find=n=>P.find(p=>p.speciesName.toLowerCase()===n.toLowerCase());
-const NEWS=[['1.3','Refined',['New portal art on square cards','Blue aura for legacy moves, red for fusion, form and Super Mega moves','Cleaner stats and a corrected 100% CP table','Tier list with defenders, grades, filters and sorting','Team Rocket shows one trainer per screen']],
+const NEWS=[['1.3.1','Layout fix',['Pictures are no longer cut off','Weakness icons are visible','Updates no longer mix old and new files']],
+['1.3','Refined',['New portal art on square cards','Blue aura for legacy moves, red for fusion, form and Super Mega moves','Cleaner stats and a corrected 100% CP table','Tier list with defenders, grades, filters and sorting','Team Rocket shows one trainer per screen']],
 ['1.2','Raid planner',['Raid bosses open a planner: solo or duo verdict, suggested team, weather, friendship, Party Power, level and trainers','Raid tiers use the game’s real raid move data, unreleased Pokémon marked','PvP cards show rank 1 IVs, level and CP','Labelled IV calculator and new patch notes page','Costume pictures no longer cover names','Pokédex Ultra background on the app and cards']],
 ['1.1','New look',['Pokédex Ultra cards, borders and glow','Type labels with icons','Poké Ball league icons','Shiny mark in the top corner','Stray code removed from research tasks']],
 ['1.0','First release',['Pokédex, raids, PvP, tiers, events, research, eggs, Team Rocket and backup']]];

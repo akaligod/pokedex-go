@@ -1,5 +1,8 @@
 # What's new
 
+## 1.3.1
+- Fixed cut-off pictures, invisible weakness icons and stale files after updates.
+
 ## 1.3
 - Square cards with new art, move auras, corrected CP table, filterable tier list, compact Team Rocket page.
 
