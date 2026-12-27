@@ -1,11 +1,11 @@
 # What's new
-- Cards: Every Pokémon now has the Pokédex Ultra card, border, glow and shine. Rare Pokémon get a rarity glow.
-- Types: Type labels look like buttons, with icons and glowing type colors. Tier buttons match.
-- PvP: Great, Ultra and Master League show their Poké Balls.
-- Raids: Cleaner cards, bigger pictures and the shiny mark in the top-right corner.
-- Fix: Removed stray code around research tasks.
-- Events show pictures, countdowns, featured Pokémon and bonuses. Tap one for details.
-- Rocket, eggs and research show Pokémon pictures, types and weaknesses.
-- Glows for legendary, mythical, pseudo-legendary, Ultra Beast, Mega and Shadow Pokémon.
-- Press and hold a Pokémon for a quick view.
-- Shadow Pokémon now appear in raid counters and tiers.
+
+## 1.2
+- Raid planner, real raid move data, PvP rank 1 IVs, new patch notes, IV calculator and picture fixes.
+- Pokédex Ultra background on the app and cards (card art is a placeholder).
+
+## 1.1
+- New card design, type icons, league icons.
+
+## 1.0
+- First release.
