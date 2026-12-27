@@ -22,13 +22,13 @@ const aura=p=>{if(!p)return'';const g=p.tags||[],k=/_shadow$/.test(p.speciesId)?
 const lookup=n=>{n=String(n).toLowerCase().replace(/^shadow /,'').replace(/ wearing .*$/,'').replace(/^(mega|primal) (.+?)( [xy])?$/,(s,k,n,v='')=>`${n} (${k}${v})`).replace(/^(alolan|galarian|hisuian|paldean) (.+)$/,'$2 ($1)');return P.find(p=>p.speciesName.toLowerCase()===n)};
 const weak=ts=>ts.length?Object.keys(X).filter(a=>mult(a,ts)>1).map(chip).join(''):'';
 /* one picture tile for any Pokémon named in live data */
-const tile=(x,note='')=>{const p=lookup(x.name),ts=x.types?.map(t=>t.name||t)||(p?types(p):[]),tag=p?'button':'div';return`<${tag} class="c ${aura(p)}" ${tint(ts)}${p?` data-id="${p.speciesId}"`:''}>${pic(x.image||(p&&art(p)))}<b>${esc(x.name)}</b>${x.canBeShiny?shine:''}<br>${ts.map(chip).join('')}${ts.length?`<span class="w">Weak to<br>${weak(ts)}</span>`:''}${note?`<small>${note}</small>`:''}</${tag}>`};
+const tile=(x,note='')=>{const p=lookup(x.name),ts=x.types?.map(t=>t.name||t)||(p?types(p):[]),tag=p?'button':'div';return`<${tag} class="c ${aura(p)}" ${tint(ts)}${p?` data-id="${p.speciesId}"`:''}>${pic(x.image||(p&&art(p)))}<b>${esc(x.name)}</b>${x.canBeShiny?shine:''}<br><span class="ts">${ts.map(chip).join('')}</span>${ts.length?`<span class="w">Weak to<br>${weak(ts)}</span>`:''}${note?`<small>${note}</small>`:''}</${tag}>`};
 
-const CPM={20:.5974,25:.667934,40:.7903,50:.8403};
+const CPM={15:.51739395,20:.5974,25:.667934,40:.7903,50:.8403};
 const cp=(p,l,a=15,b=15,c=15)=>Math.max(10,Math.floor((p.baseStats.atk+a)*Math.sqrt((p.baseStats.def+b)*(p.baseStats.hp+c))*CPM[l]**2/10));
 let P=[],M={},tab='dex',limit=60,sub='',unrel=false;const mine=load('mine',{});
 const types=p=>p.types.filter(t=>t!=='none');
-const card=(p,extra='')=>`<button class="c ${aura(p)}" ${tint(types(p))} data-id="${p.speciesId}"><img alt="" crossorigin="anonymous" loading="lazy" src="${art(p)}"><b>${esc(p.speciesName)}</b><br>${types(p).map(chip).join('')}${p.released===false?'<i class="un">Unreleased</i>':''}<br><small>${extra||'Max CP '+cp(p,50)}</small></button>`;
+const card=(p,extra='')=>`<button class="c ${aura(p)}" ${tint(types(p))} data-id="${p.speciesId}"><img alt="" crossorigin="anonymous" loading="lazy" src="${art(p)}"><b>${esc(p.speciesName)}</b><br><span class="ts">${types(p).map(chip).join('')}</span>${p.released===false?'<i class="un">Unreleased</i>':''}<br><small>${extra||'Max CP '+cp(p,50)}</small></button>`;
 /* real raid move numbers from the game file; kept a week so the large file isn't fetched each visit */
 let R={},pveOK=false;
 const norm=s=>String(s).replace(/_FAST$/,'').replace(/_/g,'');
@@ -57,7 +57,8 @@ const BALL={1500:'great',2500:'ultra',10000:'master'};
 const pick=(list,cur)=>`<div class="row">${list.map(([k,n])=>`<button data-sub="${k}" class="${k===cur?'on':''}${C[k]?' ty':''}"${C[k]?` style="--t:${C[k]}"`:''}>${icon(k)}${BALL[k]?`<img class="ball" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${BALL[k]}-ball.png">`:''}${n}</button>`).join('')}</div>`;
 const rows=(a,f)=>`<div class="grid">${a.map(f).join('')}</div>`,pic=x=>x?`<img alt="" src="${esc(x)}">`:'';
 const find=n=>P.find(p=>p.speciesName.toLowerCase()===n.toLowerCase());
-const NEWS=[['1.2','Raid planner',['Raid bosses open a planner: solo or duo verdict, suggested team, weather, friendship, Party Power, level and trainers','Raid tiers use the game’s real raid move data, unreleased Pokémon marked','PvP cards show rank 1 IVs, level and CP','Labelled IV calculator and new patch notes page','Costume pictures no longer cover names','Pokédex Ultra background on the app and cards']],
+const NEWS=[['1.3','Refined',['New portal art on square cards','Blue aura for legacy moves, red for fusion, form and Super Mega moves','Cleaner stats and a corrected 100% CP table','Tier list with defenders, grades, filters and sorting','Team Rocket shows one trainer per screen']],
+['1.2','Raid planner',['Raid bosses open a planner: solo or duo verdict, suggested team, weather, friendship, Party Power, level and trainers','Raid tiers use the game’s real raid move data, unreleased Pokémon marked','PvP cards show rank 1 IVs, level and CP','Labelled IV calculator and new patch notes page','Costume pictures no longer cover names','Pokédex Ultra background on the app and cards']],
 ['1.1','New look',['Pokédex Ultra cards, borders and glow','Type labels with icons','Poké Ball league icons','Shiny mark in the top corner','Stray code removed from research tasks']],
 ['1.0','First release',['Pokédex, raids, PvP, tiers, events, research, eggs, Team Rocket and backup']]];
 function patch(){const col=['#ffb300','#22e5ff','#2ee59d','#b266ff','#ff8a1f','#ff4f9a','#ff5252','#7c9cff'].sort(()=>Math.random()-.5),ball=i=>`<i class="pb b${i}" aria-hidden="true"></i>`;
@@ -70,8 +71,8 @@ const n=k=>Object.values(mine).filter(v=>v[k]).length;
 set(pick([['all','All'],['missing','Missing'],['caught','Caught'],['shiny','Shiny'],['hundo','Hundo']],f)+`<p>${n('caught')} caught · ${n('shiny')} shiny · ${n('hundo')} hundo · <label class="k"><input type="checkbox" id="un"${unrel?' checked':''}>Unreleased</label></p>`+rows(l.slice(0,limit),p=>card(p))+(l.length>limit?'<div class="row"><button data-more="1">Show more</button></div>':''))}
 else if(tab==='pvp'){const k=sub||'1500';set(pick([['1500','Great'],['2500','Ultra'],['10000','Master']],k)+'<p>Loading…</p>');const r=await get(PV+`rankings/all/overall/rankings-${k}.json`);
 set(pick([['1500','Great'],['2500','Ultra'],['10000','Master']],k)+rows(r.map((x,i)=>({x,i,p:P.find(p=>p.speciesId===x.speciesId)})).filter(o=>o.p&&(!q||o.x.speciesName.toLowerCase().includes(q))).slice(0,60),o=>card(o.p,`#${o.i+1} · ${o.x.score}<br>${o.x.moveset.map(v=>esc(M[v]?.name||v)).join(', ')}<span class="iv">${(v=>`Rank 1 IV <b>${v.iv}</b><span>Atk / Def / Sta</span><br>Level ${v.l} · CP ${v.cp}`)(ivs(o.p,+k))}</span>`)))}
-else if(tab==='tiers'){const k=sub||'dragon';set(`<h2>Raid attackers by type</h2>${pick(Object.keys(X).map(x=>[x,x[0].toUpperCase()+x.slice(1)]),k)}<label class="k"><input type="checkbox" id="un"${unrel?' checked':''}>Include unreleased</label><p><small>${pveOK?'Calculated from the game’s raid move data: level 40, 15/15/15, no weather. Unreleased entries may change.':'Loading raid move data…'}</small></p>`+counters(best(null,k,24)))}
-else if(tab==='raids'){set('Loading…');const r=await get(SD+'raids.min.json');RB=r;set([...new Set(r.map(x=>x.tier))].map(tr=>`<h2>${esc(tr)}</h2>`+rows(r.filter(x=>x.tier===tr),x=>`<button class="c ${aura(lookup(x.name))}" ${tint(x.types.map(y=>y.name))} data-i="${r.indexOf(x)}" data-boss="${esc(x.types.map(y=>y.name).join(' '))}" data-name="${esc(x.name)}">${lookup(x.name)&&!/ wearing /.test(x.name)?pic(art(lookup(x.name))):pic(x.image).replace('<img','<img class="big"')}<b>${esc(x.name)}</b><br>${x.types.map(y=>chip(y.name)).join('')}<br><span class="w">Weak to<br>${weak(x.types.map(y=>y.name))}</span><small>100%: ${x.combatPower?.normal?.max??'?'} / ${x.combatPower?.boosted?.max??'?'}</small>${x.canBeShiny?shine:''}</button>`)).join(''))}
+else if(tab==='tiers')tiers(set);
+else if(tab==='raids'){set('Loading…');const r=await get(SD+'raids.min.json');RB=r;set([...new Set(r.map(x=>x.tier))].map(tr=>`<h2>${esc(tr)}</h2>`+rows(r.filter(x=>x.tier===tr),x=>`<button class="c ${aura(lookup(x.name))}" ${tint(x.types.map(y=>y.name))} data-i="${r.indexOf(x)}" data-boss="${esc(x.types.map(y=>y.name).join(' '))}" data-name="${esc(x.name)}">${lookup(x.name)&&!/ wearing /.test(x.name)?pic(art(lookup(x.name))):pic(x.image).replace('<img','<img class="big"')}<b>${esc(x.name)}</b><br><span class="ts">${x.types.map(y=>chip(y.name)).join('')}</span><br><span class="w">Weak to<br>${weak(x.types.map(y=>y.name))}</span><small>100%: ${x.combatPower?.normal?.max??'?'} / ${x.combatPower?.boosted?.max??'?'}</small>${x.canBeShiny?shine:''}</button>`)).join(''))}
 else if(tab==='events'){set('Loading…');const r=await get(SD+'events.min.json'),now=Date.now();
 EV=r.filter(e=>!e.end||new Date(e.end)>now).sort((a,b)=>new Date(a.start)-new Date(b.start));
 const part=(n,on)=>{const h=EV.map((e,i)=>(!e.start||new Date(e.start)<=now)===on?`<button class="ev" data-ev="${i}">${pic(e.image)}<span><b>${esc(e.name)}</b><small>${esc(e.heading)}</small><em>${left(e)}</em></span></button>`:'').join('');return h&&`<h2>${n}</h2><div class="evs">${h}</div>`};
@@ -81,7 +82,7 @@ if(k==='news'){set(head+'<div class="row"><button data-notes="1">Open patch note
 if(k==='backup')return set(head+'<p>Your checklist stays on this device.</p><div class="row"><button data-exp="1">Back up</button><button data-imp="1">Restore</button></div>');
 if(k==='research'){const r=await get(SD+'research.min.json');set(head+r.map(x=>`<div class="box"><b>${esc(x.text)}</b><div class="row">${(x.rewards||[]).map(w=>tile(w)).join('')}</div></div>`).join(''))}
 else if(k==='eggs'){const r=await get(SD+'eggs.min.json');set(head+[...new Set(r.map(x=>x.eggType))].map(e=>`<h2>${esc(e)}</h2>`+rows(r.filter(x=>x.eggType===e),x=>tile(x))).join(''))}
-else{const r=await get(SD+'rocketLineups.min.json');set(head+r.map(g=>`<div class="box"><h2>${esc(g.name)}</h2><small>${esc(g.title)}</small> ${g.type?chip(g.type):''}${[g.firstPokemon,g.secondPokemon,g.thirdPokemon].map((l,i)=>`<h3>Pokémon ${i+1}</h3>`+rows(l||[],x=>tile(x,x.isEncounter?'Can be caught':''))).join('')}</div>`).join(''))}}}
+else{RK=await get(SD+'rocketLineups.min.json');rocket(head,set)}}}
 catch(e){set('Couldn’t load this data. Check your connection and try again.')}}
 let EV=[];
 const when=s=>s?new Date(s).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'To be announced';
@@ -92,12 +93,47 @@ ${s?list('Featured Pokémon',s.list?.length?s.list:[s])+`<div class="box"><b>Bon
 ${c?.bonuses?.length?'<h3>Bonuses</h3>'+c.bonuses.map(v=>`<div class="box bonus">${pic(v.image)}${esc(v.text)}</div>`).join(''):''}
 ${x.generic?.hasFieldResearchTasks?'<div class="box">Has event field research.</div>':''}
 ${/^https:/.test(e.link)?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Read the full event details</a></p>`:''}`)}
-function openCard(p){const own=mine[p.speciesId]||{},ts=types(p),eff=f=>Object.keys(X).map(a=>[a,mult(a,ts)]).filter(([,v])=>f(v)).map(([a])=>chip(a)).join('')||'None',mv=l=>(l||[]).map(i=>M[i]?`${chip(M[i].type)} ${esc(M[i].name)}`:esc(i)).join('<br>'),opt=[...Array(16).keys()].reverse().map(i=>`<option>${i}</option>`).join('');
+const FUSE=['FREEZE_SHOCK','ICE_BURN','SUNSTEEL_STRIKE','MOONGEIST_BEAM','BEHEMOTH_BLADE','BEHEMOTH_BASH','DRAGON_ASCENT'];
+function moveRow(p,i){const m=M[i],plus=(p.extraChargedMoves||[]).includes(i),k=plus||FUSE.includes(i)?'fus':[...(p.eliteMoves||[]),...(p.legacyMoves||[])].includes(i)?'leg':'';
+return`<div class="mv ${k}">${m?chip(m.type):''}<span>${esc(m?.name||i)}${plus?' <small>Super Mega</small>':''}</span></div>`}
+/* tier list */
+const TF={mode:'atk',type:'',cat:'',sort:'score'};
+const CATS=[['','All categories'],['mega','Mega / Primal'],['supermega','Super Mega'],['shadow','Shadow'],['legendary','Legendary'],['mythical','Mythical'],['unreleased','Unreleased only']];
+const mname=i=>esc(M[i]?.name||i);
+function tierRows(){const{mode,type,cat,sort}=TF,L=.7903;
+let l=P.filter(p=>!/_xs$/.test(p.speciesId)&&(cat==='unreleased'?p.released===false:unrel||p.released!==false)
+&&(!cat||cat==='unreleased'||(cat==='shadow'?/_shadow$/.test(p.speciesId):cat==='mega'?/_(mega|primal)/.test(p.speciesId):(p.tags||[]).includes(cat)))
+&&(mode==='atk'||(!/_(mega|primal|shadow)/.test(p.speciesId)&&(!type||types(p).includes(type))))).map(p=>{
+const o=attack(p,mode==='atk'&&type?{only:type}:{}),hp=Math.floor((p.baseStats.hp+15)*L),def=(p.baseStats.def+15)*L;
+return{p,o,hp,dps:o.dps||0,bulk:hp*def,score:mode==='atk'?o.s:hp*def}}).filter(x=>x.o.s);
+l.sort((a,b)=>b.score-a.score);const top=l[0]?.score||1;
+l.forEach(x=>x.g=['S','A','B','C'].find((g,i)=>x.score>=top*[.92,.84,.76,.68][i])||'D');
+if(sort!=='score')l.sort((a,b)=>b[sort]-a[sort]);return l}
+function tiers(set){const sel=(id,list)=>`<select data-tf="${id}">${list.map(([v,n])=>`<option value="${v}"${TF[id]===v?' selected':''}>${n}</option>`).join('')}</select>`,l=tierRows();
+set(`<h2>Tier list</h2><div class="flt">${sel('mode',[['atk','Attackers'],['def','Gym defenders']])}${sel('type',[['','All types'],...Object.keys(X).map(t=>[t,t[0].toUpperCase()+t.slice(1)])])}${sel('cat',CATS)}${sel('sort',[['score','Sort: tier'],['dps','Sort: damage'],['bulk','Sort: bulk'],['hp','Sort: HP']])}</div>
+<label class="k"><input type="checkbox" id="un"${unrel?' checked':''}>Include unreleased</label>
+<p><small>${pveOK?'Level 40, 15/15/15. Grades are this app’s calculation from the game’s data, relative to the top result. Defenders are ranked by bulk (HP × Defense). Super Mega moves have no published raid numbers, so they aren’t in the damage figure.':'Loading raid move data…'}</small></p>
+${l.length?'':'<p>Nothing matches these filters.</p>'}${l.slice(0,limit).map(x=>`<button class="tr" data-id="${x.p.speciesId}"><span class="g">${x.g}</span><img alt="" loading="lazy" src="${art(x.p)}"><span><b>${esc(x.p.speciesName)}</b>${x.p.released===false?' <i class="un" style="display:inline">Unreleased</i>':''}<span>${types(x.p).map(icon).join('')}</span><small>Atk ${x.p.baseStats.atk} · Def ${x.p.baseStats.def} · HP ${x.hp} · DPS ${x.dps.toFixed(1)}</small><small>${x.o.a.name} + ${x.o.b.name}${(x.p.extraChargedMoves||[]).map(i=>` · Super Mega: ${mname(i)}`).join('')}</small></span></button>`).join('')}
+${l.length>limit?'<button data-more="1">Show more</button>':''}`)}
+document.addEventListener('change',e=>{const k=e.target.dataset?.tf;if(k){TF[k]=e.target.value;limit=60;draw()}});
+/* Team Rocket: one trainer at a time */
+let RK=[],rk=0;
+const tname=g=>g.type?g.type[0].toUpperCase()+g.type.slice(1)+(RK.filter(t=>t.type===g.type).length>1?(/female/i.test(g.name)?' ♀':' ♂'):''):g.name.replace(/ ?Grunt/i,'');
+function counterFor(list,used){const sc=new Map();for(const x of list){const ts=x.types?.map(t=>t.name||t)||(lookup(x.name)?types(lookup(x.name)):[]),l=best(ts.map(t=>t.toLowerCase()),null,40,{},false),top=l[0]?.s||1;for(const o of l){const c=sc.get(o.p)||{o,s:0};c.s+=o.s/top;sc.set(o.p,c)}}
+return[...sc.values()].sort((a,b)=>b.s-a.s).map(c=>c.o).find(o=>!used.has(o.p.dex)&&!/_(mega|primal)/.test(o.p.speciesId))}
+function rocket(head,set){const g=RK[rk],slots=[g.firstPokemon,g.secondPokemon,g.thirdPokemon],used=new Set();
+const mini=x=>{const p=lookup(x.name),ts=x.types?.map(t=>t.name||t)||(p?types(p):[]);return`<button class="mini"${p?` data-id="${p.speciesId}"`:''}>${pic(x.image||(p&&art(p)))}${esc(x.name)}${x.isEncounter?' ●':''}<br>${weak(ts.map(t=>t.toLowerCase())).replace(/>[a-z]+<\/span>/gi,'></span>')}</button>`};
+const team=pveOK?slots.map(l=>{const o=l?.length&&counterFor(l,used);if(o)used.add(o.p.dex);return o}):[];
+set(head+`<div class="pickr">${RK.map((t,i)=>`<button data-r="${i}" class="${i===rk?'on':''}">${t.type?icon(t.type):''}${esc(tname(t))}</button>`).join('')}</div>
+<h2>${esc(g.name)}</h2><div class="slots">${slots.map((l,i)=>`<div><h3>Slot ${i+1}</h3>${(l||[]).map(mini).join('')}</div>`).join('')}</div><small>● can be caught. Icons show weaknesses.</small>
+<h3>Suggested counters</h3><div class="slots">${team.map((o,i)=>o?`<button class="mini" data-id="${o.p.speciesId}">${pic(art(o.p))}${esc(o.p.speciesName)}<br>${esc(o.a.name)} + ${esc(o.b.name)}</button>`:'<div></div>').join('')}</div>`)}
+function openCard(p){const own=mine[p.speciesId]||{},ts=types(p),eff=f=>Object.keys(X).map(a=>[a,mult(a,ts)]).filter(([,v])=>f(v)).map(([a])=>chip(a)).join('')||'None',mv=l=>(l||[]).map(i=>moveRow(p,i)).join(''),opt=[...Array(16).keys()].reverse().map(i=>`<option>${i}</option>`).join('');
 show(d,`<div class="row"><button data-close="1">Close</button></div><div class="c ${aura(p)}" ${tint(types(p))}><img alt="" src="${art(p)}"><h2>#${p.dex} ${esc(p.speciesName)}</h2>${ts.map(chip).join('')}</div>
 <div class="box">${['caught','shiny','hundo','shadow'].map(k=>`<label class="k"><input type="checkbox" data-own="${k}"${own[k]?' checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>
-<div class="box">Attack ${p.baseStats.atk} · Defense ${p.baseStats.def} · Stamina ${p.baseStats.hp}<br><b>100% CP:</b> research ${cp(p,20)} · weather ${cp(p,25)} · L40 ${cp(p,40)} · L50 ${cp(p,50)}</div>
+<div class="box"><div class="stats"><div>Attack<b>${p.baseStats.atk}</b></div><div>Defense<b>${p.baseStats.def}</b></div><div>Stamina<b>${p.baseStats.hp}</b></div></div>
+<table class="cp"><tr><td colspan="2"><b>100% CP (15/15/15)</b></td></tr>${[['Research reward (Lv 15)',15],['Raid catch (Lv 20)',20],['Raid, weather boost (Lv 25)',25],['Level 40',40],['Level 50',50]].map(([n,l])=>`<tr><td>${n}</td><td>${cp(p,l)}</td></tr>`).join('')}</table></div>
 <div class="box"><b>Weak to</b><br>${eff(v=>v>1)}<br><b>Resists</b><br>${eff(v=>v<1)}</div>
-<div class="box"><b>Fast moves</b><br>${mv(p.fastMoves)}<br><b>Charged moves</b><br>${mv(p.chargedMoves)}</div>
+<div class="box"><span class="mv leg key">Legacy / Elite TM</span><span class="mv fus key">Fusion, form or Super Mega</span><br><b>Fast moves</b>${mv(p.fastMoves)}<b>Charged moves</b>${mv(p.chargedMoves)}${mv(p.extraChargedMoves)}</div>
 <div class="box"><b>CP and IV calculator</b><div class="ivg"><label>Level<select id="lv">${[20,25,40,50].map(l=>`<option value="${l}">${l}</option>`)}</select></label><label>Attack<select id="ia">${opt}</select></label><label>Defense<select id="ib">${opt}</select></label><label>Stamina<select id="ic">${opt}</select></label></div><p id="out"></p></div>
 <h3>Best raid counters</h3>${counters(best(ts,null,6))}`,p);
 const calc=()=>{$('out').textContent=`CP ${cp(p,$('lv').value,+$('ia').value,+$('ib').value,+$('ic').value)} · IV ${Math.round((+$('ia').value+ +$('ib').value+ +$('ic').value)/45*100)}%`};calc();
@@ -119,7 +155,7 @@ $('plv').textContent=lv;$('trv').textContent=have;
 $('res').innerHTML=`<div class="box verdict"><b>${need===1?'Can be soloed':need===2?'Can be duoed':`Needs about ${need} trainers`}</b><br>With ${have}: ${one*have>=hp?`win in about ${Math.ceil(hp/(dps*.85*have))} s`:'not enough damage in time'}<br><small>Estimate. Dodging, lag, faints and boss moves can change it.</small></div><h3>Suggested team</h3>${counters(team)}`};
 d.oninput=run;run()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
-if(s.tab){tab=s.tab;sub='';limit=60;draw()}else if(s.sub){sub=s.sub;draw()}else if(s.more){limit+=60;draw()}else if(s.id)openCard(P.find(p=>p.speciesId===s.id));else if(s.boss!==undefined)boss(RB[s.i]);else if(s.notes)patch();else if(s.ev)openEvent(EV[s.ev]);else if(s.close)b.closest('dialog').close();
+if(s.tab){tab=s.tab;sub='';limit=60;draw()}else if(s.sub){sub=s.sub;draw()}else if(s.more){limit+=60;draw()}else if(s.id)openCard(P.find(p=>p.speciesId===s.id));else if(s.r!==undefined){rk=+s.r;draw()}else if(s.boss!==undefined)boss(RB[s.i]);else if(s.notes)patch();else if(s.ev)openEvent(EV[s.ev]);else if(s.close)b.closest('dialog').close();
 else if(s.exp){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(mine)]));a.download='pokedex-go-backup.json';a.click()}
 else if(s.imp){const i=document.createElement('input');i.type='file';i.onchange=async()=>{try{const v=JSON.parse(await i.files[0].text());if(!v||typeof v!=='object'||Array.isArray(v))throw 0;if(confirm('Replace your checklist with this backup?')){keep('mine',v);location.reload()}}catch(x){alert('That is not a backup file.')}};i.click()}});
 document.addEventListener('change',e=>{if(e.target.id==='un'){unrel=e.target.checked;draw()}});

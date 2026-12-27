@@ -1,5 +1,8 @@
 # What's new
 
+## 1.3
+- Square cards with new art, move auras, corrected CP table, filterable tier list, compact Team Rocket page.
+
 ## 1.2
 - Raid planner, real raid move data, PvP rank 1 IVs, new patch notes, IV calculator and picture fixes.
 - Pokédex Ultra background on the app and cards (card art is a placeholder).
