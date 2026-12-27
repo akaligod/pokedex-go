@@ -29,10 +29,10 @@ dialog.holo::after{content:"";position:absolute;inset:5px;pointer-events:none;bo
 @media(prefers-reduced-motion:no-preference){.c::after{animation:sweep 3.6s ease-in-out infinite}dialog.holo::after{animation:sweep 3.6s ease-in-out infinite}dialog.holo[open]{animation:aura 2.8s ease-in-out infinite}@keyframes sweep{65%,to{background-position:-60% 0}}@keyframes aura{50%{box-shadow:0 0 20px 6px var(--g),0 0 56px 16px var(--g)}}}
 /* button-style type labels and tidier cards */
 .t{border:1px solid #ffffff80;background:linear-gradient(#ffffff55,#ffffff10 48%,#0000 52%,#0003),var(--t);box-shadow:0 3px 0 color-mix(in srgb,var(--t) 45%,#000),0 0 10px 2px var(--t);font-weight:600;line-height:1.4;margin:3px 2px 5px}
-.c,button.c{display:flex;flex-direction:column;align-items:center;padding:8px 4px;line-height:1.25}
-.c br{display:none}.c b{margin:4px 0;text-wrap:balance}.c>.t{margin-bottom:6px}
-.c .w{margin-top:6px;line-height:1.7}.c small{margin-top:auto;padding-top:6px;line-height:1.4}
-.c img{width:80px;height:80px;flex:none}.c img.big{transform:scale(1.5)}.c .ti{width:1.25em;height:1.25em}
+.c,button.c{padding:8px 4px;line-height:1.25}
+.c b{display:block;margin:4px 0;text-wrap:balance}.c b+br,.c .sh+br{display:none}
+.c .w{margin-top:6px;line-height:1.7}.c small{padding-top:6px;line-height:1.4}
+.c img{width:80px;height:80px}.c img.big{transform:scale(1.5)}.c .ti{width:1.25em;height:1.25em}
 .sh{position:absolute;top:5px;right:7px;font-style:normal;z-index:1}
 .ball{width:28px;height:28px;vertical-align:middle;margin-right:4px}
 </style></head><body>
