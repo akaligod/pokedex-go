@@ -89,7 +89,7 @@ button.mv{width:100%;text-align:left;height:auto}.rw img{width:44px;height:44px;
 nav#nav{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
 .a-paradox{--au:#ffb800}
 .c.a{box-shadow:0 0 14px 3px var(--au),0 0 30px var(--au),inset 0 0 34px var(--au)}
-.c::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#0000 20%,#ff4fd855 35%,#4fe3ff55 48%,#fff06a55 61%,#0000 78%) 0 0/300% 300%;mix-blend-mode:color-dodge;opacity:.45}
+.c::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#0000 20%,#ff4fd855 35%,#4fe3ff55 48%,#fff06a55 61%,#0000 78%) 0 0/300% 300%;opacity:.45}
 .c.a::before{opacity:.45}
 .tr{position:relative}.tr.a{border-color:var(--au);box-shadow:0 0 10px var(--au),inset 0 0 22px color-mix(in srgb,var(--au) 45%,transparent)}
 .tr img{object-fit:contain;width:64px;height:64px}.tr>span:last-child{min-width:0;flex:1}.tr>span>b{display:block}.tr>span>span:first-of-type{display:flex;gap:4px;margin:3px 0}
@@ -104,13 +104,26 @@ button.sg{display:flex;align-items:center;gap:8px;width:100%;height:auto;margin:
 .grid.rk{grid-template-columns:repeat(2,1fr)}.trk0,.trk1{display:block;flex:1}.trk0 small,.trk1 small{display:block;margin-bottom:3px}.trk1 .rc{border-color:#ffd23f;box-shadow:0 0 8px #ffb300}
 .c.a,button.c.a{border-color:transparent;box-shadow:0 0 0 1px #5a420e,0 0 14px 3px var(--au),0 0 40px 10px color-mix(in srgb,var(--au) 60%,transparent),inset 0 0 28px 8px var(--au)}
 .c.a.a-legendary,.c.a.a-mythical,.c.a.a-pseudo,.c.a.a-paradox,.c.a.a-ultrabeast{--c:#7a5a17;--d:#b98a24}
-.c.a::after{background:linear-gradient(115deg,#0000 30%,#ff7ad955 42%,#fff8 50%,#6ff3ff55 58%,#0000 70%) 150% 0/250% 100%;mix-blend-mode:overlay}
+.c.a::after{background:linear-gradient(115deg,#0000 30%,#ff7ad955 42%,#fff8 50%,#6ff3ff55 58%,#0000 70%) 150% 0/250% 100%}
 .c.a.a-ultrabeast{box-shadow:0 0 14px 6px #000,0 0 34px 13px var(--au),0 0 70px 26px #2c0a47,inset 0 0 10px 3px #000,inset 0 0 30px 7px #2a0845e6,inset 0 0 56px 14px #7a1fb099}
 .grid{gap:16px}
 @media(prefers-reduced-motion:no-preference){.c.a::after{animation:shine 3s linear infinite}.c.a:not(.a-ultrabeast){animation:cardaura 2.8s ease-in-out infinite}.c.a.a-ultrabeast{animation:smoke2 3.4s ease-in-out infinite}
 @keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
 @keyframes cardaura{50%{box-shadow:0 0 0 1px #5a420e,0 0 18px 5px var(--au),0 0 52px 14px color-mix(in srgb,var(--au) 60%,transparent),inset 0 0 28px 8px var(--au)}}
 @keyframes smoke2{50%{box-shadow:0 0 22px 10px #000,0 0 48px 20px var(--au),0 0 100px 38px #2c0a47,inset 0 0 10px 3px #000,inset 0 0 30px 7px #2a0845e6,inset 0 0 56px 14px #7a1fb099}}}
-</style></head><body>
+.c::before{opacity:.18}.c.a::before{display:none}
+dialog .c,dialog .c.a{animation:none!important;transform:translateZ(0)}
+dialog .c.a{box-shadow:0 0 0 1px #5a420e,0 0 14px 3px var(--au),inset 0 0 28px 8px var(--au)}
+dialog .c::before{display:none}
+dialog.holo[open]{animation:none}
+.rc.mon{position:relative;flex-direction:column;justify-content:center;width:calc(50% - 3px);box-sizing:border-box;border-radius:14px;padding:8px}.rc.mon img{width:72px;height:72px}
+.sh2{position:absolute;top:4px;right:8px;font-style:normal;font-size:1.3rem;color:#ffd23f;text-shadow:0 0 6px #ffd23f,0 0 14px #ffb300}
+.perm summary img{width:48px;height:48px;object-fit:contain;vertical-align:middle;margin-right:8px}.perm summary span{display:inline-block;vertical-align:middle}.perm summary small{display:block}.perm a{display:block;margin-top:8px}
+h1{display:flex;align-items:center;gap:8px}h1 img{margin:0}#lang{margin-inline-start:auto;font-family:Rubik,sans-serif;font-size:.85rem;font-weight:700;width:auto;height:auto;padding:5px 14px;box-shadow:0 0 8px #d8a63a99}
+html[lang=he] body,html[lang=he] button,html[lang=he] input{font-family:Rubik,system-ui,sans-serif}
+html[lang=he] h2,html[lang=he] h3,html[lang=he] #nav button{font-family:'Secular One',Rubik,sans-serif;font-weight:400}
+html[dir=rtl] button.tr,html[dir=rtl] button.sg,html[dir=rtl] button.mv,html[dir=rtl] .ev{text-align:right}
+html[dir=rtl] .ms{direction:ltr;text-align:left}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap"></head><body>
 <header><h1><img alt="" src="icon-192.png">Pokédex Ultra GO</h1><input id="q" type="search" placeholder="Search name or number" aria-label="Search"><nav id="nav"></nav></header><main id="m">Loading…</main><dialog id="d"></dialog>
-<script src="app.js?v=1.8"></script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
+<script src="app.js?v=2.0"></script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

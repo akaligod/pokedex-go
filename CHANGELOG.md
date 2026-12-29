@@ -1,5 +1,14 @@
 # What's new
 
+## 2.0
+- Hebrew, with a language button in the header.
+
+## 1.9
+- Permanent Mythical research is searchable; cleaner reward cards with a gold shiny mark.
+
+## 1.8.1
+- Fix for opened cards flashing black.
+
 ## 1.8
 - Card auras, inner glow and shine matched to Pokédex Ultra.
 
