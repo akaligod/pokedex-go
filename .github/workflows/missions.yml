@@ -11,17 +11,22 @@ jobs:
       - name: Read mission sections from event pages
         run: |
           cat > /tmp/bot.py <<'PY'
-          import json,re,time,datetime,urllib.request
+          import json,re,time,datetime,urllib.request,urllib.parse
           from html.parser import HTMLParser
           def get(u):
               q=urllib.request.Request(u,headers={'User-Agent':'pokedex-go hobby app'})
               return urllib.request.urlopen(q,timeout=30).read().decode('utf-8','replace')
           class P(HTMLParser):
               def __init__(s):
-                  super().__init__();s.head=None;s.h=False;s.skip=0;s.out={}
+                  super().__init__();s.head=None;s.url='';s.h=False;s.skip=0;s.out={}
               def handle_starttag(s,t,a):
                   if t in('script','style','footer','nav'):s.skip+=1
                   if t=='h2':s.h=True;s.head=''
+                  if t=='img' and s.head and not s.skip and not s.h:
+                      d=dict(a);src=d.get('data-src') or d.get('src') or ''
+                      if src and not src.startswith('data:'):
+                          name=d.get('alt') or d.get('title') or re.sub(r'[_-]+',' ',src.split('/')[-1].split('?')[0].rsplit('.',1)[0])
+                          s.out.setdefault(s.head,[]).append('IMG|'+name.replace('|',' ')+'|'+urllib.parse.urljoin(s.url,src))
               def handle_endtag(s,t):
                   if t in('script','style','footer','nav'):s.skip-=1
                   if t=='h2':s.h=False
@@ -29,27 +34,29 @@ jobs:
                   d=' '.join(d.split())
                   if not d or s.skip:return
                   if s.h:s.head+=d
-                  elif s.head and re.search(r'(Special|Timed|Masterwork) Research|GO Pass|Pass Tasks',s.head,re.I) and not re.search('Field Research',s.head,re.I):
+                  elif s.head:
                       s.out.setdefault(s.head,[]).append(d)
           ev=json.loads(get('https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json'))
           now=datetime.datetime.utcnow().isoformat()
-          items=[]
+          items=[];pages={}
           for e in ev:
               if e.get('end') and e['end'][:19]<now[:19]:continue
               link=e.get('link','')
               if not link.startswith('https://leekduck.com/'):continue
               try:
-                  p=P();p.feed(get(link));time.sleep(1)
+                  p=P();p.url=link;p.feed(get(link));time.sleep(1)
               except Exception as x:
                   print(link,x);continue
+              pages[link]=[[t,l] for t,l in p.out.items()]
               for title,lines in p.out.items():
-                  items.append({'title':title,'event':e['name'],'link':link,'lines':lines[:250]})
+                  if not re.search(r'(Special|Timed|Masterwork) Research|GO Pass|Pass Tasks',title,re.I) or re.search('Field Research',title,re.I):continue
+                  items.append({'title':title,'event':e['name'],'link':link,'lines':lines})
           print(len(items),'sections')
           if items:
-              try:old=json.load(open('missions.json'))['items']
+              try:o=json.load(open('missions.json'));old=(o['items'],o.get('pages'))
               except Exception:old=None
-              if old!=items:
-                  json.dump({'updated':now+'Z','items':items},open('missions.json','w'),ensure_ascii=False)
+              if old!=(items,pages):
+                  json.dump({'updated':now+'Z','items':items,'pages':pages},open('missions.json','w'),ensure_ascii=False)
           PY
           python3 /tmp/bot.py
       - name: Save if changed
