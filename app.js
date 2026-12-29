@@ -16,9 +16,9 @@ const holo=p=>{const g=p.tags||[];return g.includes('mythical')?'holo myth':g.in
 /* same framed, scrolling card as Pokédex Ultra */
 const show=(el,html,p)=>{el.oninput=null;const c=p?types(p).map(t=>C[t]):[];el.className=p?holo(p):'';el.style.setProperty('--c',c[0]||'#b98a24');el.style.setProperty('--d',c[c.length-1]||'#b98a24');el.innerHTML=`<div class="card">${html}</div>`;if(!el.open)el.showModal();el.firstChild.scrollTop=0};
 let F={};
-const art=p=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${F[p.speciesId.replace(/_shadow$/,'').replace(/_/g,'-').replace(/-(alol|galari|hisui|palde)an/,(x,a)=>'-'+{alol:'alola',galari:'galar',hisui:'hisui',palde:'paldea'}[a])]||p.dex}.png`;
+const art=p=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${F[p.speciesId.replace(/_shadow$/,'').replace(/(necrozma_(dawn|dusk))_(wings|mane)/,'$1').replace(/_/g,'-').replace(/-(alol|galari|hisui|palde)an/,(x,a)=>'-'+{alol:'alola',galari:'galar',hisui:'hisui',palde:'paldea'}[a])]||p.dex}.png`;
 const PSEUDO=[149,248,373,376,445,635,706,784,887,998];
-const aura=p=>{if(!p)return'';const g=p.tags||[],k=/_shadow$/.test(p.speciesId)?'shadow':['mythical','legendary','ultrabeast','mega'].find(x=>g.includes(x))||(PSEUDO.includes(p.dex)&&'pseudo');return k?'a a-'+k:''};
+const aura=p=>{if(!p)return'';const g=p.tags||[],k=/_shadow$/.test(p.speciesId)?'shadow':['mythical','legendary','ultrabeast','mega'].find(x=>g.includes(x))||(PARADOX.includes(p.dex)&&'paradox')||(PSEUDO.includes(p.dex)&&'pseudo');return k?'a a-'+k:''};
 const lookup=n=>{n=String(n).toLowerCase().replace(/^shadow /,'').replace(/ wearing .*$/,'').replace(/^(mega|primal) (.+?)( [xy])?$/,(s,k,n,v='')=>`${n} (${k}${v})`).replace(/^(alolan|galarian|hisuian|paldean) (.+)$/,'$2 ($1)');return P.find(p=>p.speciesName.toLowerCase()===n)};
 const weak=ts=>ts.length?Object.keys(X).filter(a=>mult(a,ts)>1).map(chip).join(''):'';
 /* one picture tile for any Pokémon named in live data */
@@ -57,7 +57,10 @@ const BALL={1500:'great',2500:'ultra',10000:'master'};
 const pick=(list,cur)=>`<div class="row">${list.map(([k,n])=>`<button data-sub="${k}" class="${k===cur?'on':''}${C[k]?' ty':''}"${C[k]?` style="--t:${C[k]}"`:''}>${icon(k)}${BALL[k]?`<img class="ball" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${BALL[k]}-ball.png">`:''}${n}</button>`).join('')}</div>`;
 const rows=(a,f)=>`<div class="grid">${a.map(f).join('')}</div>`,pic=x=>x?`<img alt="" src="${esc(x)}">`:'';
 const find=n=>P.find(p=>p.speciesName.toLowerCase()===n.toLowerCase());
-const NEWS=[['1.5','<span class="massive">✦ Massive Update ✦</span>',['My teams: your own Pokémon ranked on every raid boss','Research search, filters and auto-updated Missions','Move cards, long-press tier stats, themed drop-downs','New Pokédex filters, event refresh button','Black and gold cards, evenly sized Pokémon','Rocket icons for mixed grunts']],
+const NEWS=[['1.8','Pokédex Ultra glow',['Card auras, inner glow and shine matched to Pokédex Ultra']],
+['1.7','Full details',['Events show their full details inside the app','Reward names and pictures, with Basic and Deluxe ranks','New Team Rocket cards']],
+['1.6','Shine',['Holographic cards and a glow for every category, Paradox included','Missions laid out as cards with pictures','Tidier Research, Tiers, top menu and team search']],
+['1.5','<span class="massive">✦ Massive Update ✦</span>',['My teams: your own Pokémon ranked on every raid boss','Research search, filters and auto-updated Missions','Move cards, long-press tier stats, themed drop-downs','New Pokédex filters, event refresh button','Black and gold cards, evenly sized Pokémon','Rocket icons for mixed grunts']],
 ['1.3.1','Layout fix',['Pictures are no longer cut off','Weakness icons are visible','Updates no longer mix old and new files']],
 ['1.3','Refined',['New portal art on square cards','Blue aura for legacy moves, red for fusion, form and Super Mega moves','Cleaner stats and a corrected 100% CP table','Tier list with defenders, grades, filters and sorting','Team Rocket shows one trainer per screen']],
 ['1.2','Raid planner',['Raid bosses open a planner: solo or duo verdict, suggested team, weather, friendship, Party Power, level and trainers','Raid tiers use the game’s real raid move data, unreleased Pokémon marked','PvP cards show rank 1 IVs, level and CP','Labelled IV calculator and new patch notes page','Costume pictures no longer cover names','Pokédex Ultra background on the app and cards']],
@@ -90,7 +93,9 @@ catch(e){console.error(e);set('Couldn’t load this data. Check your connection 
 let EV=[];
 const when=s=>s?new Date(s).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'To be announced';
 const left=e=>{const on=!e.start||new Date(e.start)<=Date.now(),t=on?e.end:e.start;if(!t)return'Time to be announced';const h=Math.max(1,Math.round((new Date(t)-Date.now())/36e5));return(on?'Ends in ':'Starts in ')+(h<48?h+' h':Math.round(h/24)+' days')};
-function openEvent(e){const x=e.extraData||{},s=x.spotlight,c=x.communityday,b=x.raidbattles,list=(n,a)=>a?.length?`<h3>${n}</h3>`+rows(a,v=>tile(v)):'';
+async function eventMore(e){MS??=await fetch('missions.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);const el=$('evx');if(!el)return;const pg=MS?.pages?.[e.link];
+el.innerHTML=(pg?pg.map(([t,l])=>`<details class="box" open><summary>${esc(t)}</summary>${mission(l)}</details>`).join(''):'<p>Full details are not collected yet.</p>')+(e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">Source: Leek Duck</a>`:'')}
+function openEvent(e){setTimeout(()=>{$('d').querySelector('h2')?.parentNode.insertAdjacentHTML('beforeend','<div id="evx">Loading details…</div>');eventMore(e)});const x=e.extraData||{},s=x.spotlight,c=x.communityday,b=x.raidbattles,list=(n,a)=>a?.length?`<h3>${n}</h3>`+rows(a,v=>tile(v)):'';
 d.onchange=null;show(d,`<div class="row"><button data-close="1">Close</button></div>${e.image?`<img class="hero" alt="" src="${esc(e.image)}">`:''}<h2>${esc(e.name)}</h2><div class="box">${esc(e.heading)}<br>Starts: ${when(e.start)}<br>Ends: ${when(e.end)}</div>
 ${s?list('Featured Pokémon',s.list?.length?s.list:[s])+`<div class="box"><b>Bonus:</b> ${esc(s.bonus)}</div>`:''}${list('Raid bosses',b?.bosses)}${list('Wild spawns',c?.spawns)}${list('Shiny chances',c?.shinies||b?.shinies)}
 ${c?.bonuses?.length?'<h3>Bonuses</h3>'+c.bonuses.map(v=>`<div class="box bonus">${pic(v.image)}${esc(v.text)}</div>`).join(''):''}
@@ -116,7 +121,7 @@ function tiers(set){const sel=(id,list)=>`<select data-tf="${id}">${list.map(([v
 set(`<h2>Tier list</h2><div class="flt">${sel('mode',[['atk','Attackers'],['def','Gym defenders']])}${sel('type',[['','All types'],...Object.keys(X).map(t=>[t,t[0].toUpperCase()+t.slice(1)])])}${sel('cat',CATS)}${sel('sort',[['score','Sort: tier'],['dps','Sort: damage'],['bulk','Sort: bulk'],['hp','Sort: HP']])}</div>
 <label class="k"><input type="checkbox" id="un"${unrel?' checked':''}>Include unreleased</label>
 <p><small>${pveOK?'Level 40, 15/15/15. Grades are this app’s calculation from the game’s data, relative to the top result. Defenders are ranked by bulk (HP × Defense). Super Mega moves have no published raid numbers, so they aren’t in the damage figure.':'Loading raid move data…'}</small></p>
-${l.length?'':'<p>Nothing matches these filters.</p>'}${l.slice(0,limit).map(x=>`<button class="tr" data-id="${x.p.speciesId}"><span class="g">${x.g}</span><img alt="" loading="lazy" src="${art(x.p)}"><span><b>${esc(x.p.speciesName)}</b>${x.p.released===false?' <i class="un" style="display:inline">Unreleased</i>':''}<span>${types(x.p).map(icon).join('')}</span><small>Atk ${x.p.baseStats.atk} · Def ${x.p.baseStats.def} · HP ${x.hp} · DPS ${x.dps.toFixed(1)}</small><small>${x.o.a.name} + ${x.o.b.name}${(x.p.extraChargedMoves||[]).map(i=>` · Super Mega: ${mname(i)}`).join('')}</small></span></button>`).join('')}
+${l.length?'':'<p>Nothing matches these filters.</p>'}${l.slice(0,limit).map(x=>`<button class="tr ${aura(x.p)}" data-g="${x.g}" data-id="${x.p.speciesId}"><span class="g">${x.g}</span><img alt="" loading="lazy" src="${art(x.p)}"><span><b>${esc(x.p.speciesName)}</b>${x.p.released===false?' <i class="un" style="display:inline">Unreleased</i>':''}<span>${types(x.p).map(icon).join('')}</span><small>Atk ${x.p.baseStats.atk} · Def ${x.p.baseStats.def} · HP ${x.hp} · DPS ${x.dps.toFixed(1)}</small><small>${x.o.a.name} + ${x.o.b.name}${(x.p.extraChargedMoves||[]).map(i=>` · Super Mega: ${mname(i)}`).join('')}</small></span></button>`).join('')}
 ${l.length>limit?'<button data-more="1">Show more</button>':''}`)}
 document.addEventListener('change',e=>{const k=e.target.dataset?.tf;if(k){TF[k]=e.target.value;limit=60;draw()}});
 /* Team Rocket: one trainer at a time */
@@ -125,11 +130,12 @@ const tname=g=>g.type?g.type[0].toUpperCase()+g.type.slice(1)+(RK.filter(t=>t.ty
 function counterFor(list,used){const sc=new Map();for(const x of list){const ts=x.types?.map(t=>t.name||t)||(lookup(x.name)?types(lookup(x.name)):[]),l=best(ts.map(t=>t.toLowerCase()),null,40,{},false),top=l[0]?.s||1;for(const o of l){const c=sc.get(o.p)||{o,s:0};c.s+=o.s/top;sc.set(o.p,c)}}
 return[...sc.values()].sort((a,b)=>b.s-a.s).map(c=>c.o).find(o=>!used.has(o.p.dex)&&!/_(mega|primal)/.test(o.p.speciesId))}
 function rocket(head,set){const g=RK[rk],slots=[g.firstPokemon,g.secondPokemon,g.thirdPokemon],used=new Set();
-const mini=x=>{const p=lookup(x.name),ts=x.types?.map(t=>t.name||t)||(p?types(p):[]);return`<button class="mini"${p?` data-id="${p.speciesId}"`:''}>${pic(x.image||(p&&art(p)))}${esc(x.name)}${x.isEncounter?' ●':''}<br>${weak(ts.map(t=>t.toLowerCase())).replace(/>[a-z]+<\/span>/gi,'></span>')}</button>`};
+const card=(p,name,img,ts,note)=>`<button class="c ${aura(p)}" ${tint(ts)}${p?` data-id="${p.speciesId}"`:''}>${pic((p&&art(p))||img)}<b>${esc(name)}</b><span class="ts">${ts.map(chip).join('')}</span><span class="w">Weak to ${weak(ts)}</span><small>${note}</small></button>`;
+const foe=x=>{const p=lookup(x.name),ts=(x.types?.map(t=>t.name||t)||(p?types(p):[])).map(t=>t.toLowerCase());return card(p,x.name,x.image,ts,x.isEncounter?'Can be caught':'')};
 const team=pveOK?slots.map(l=>{const o=l?.length&&counterFor(l,used);if(o)used.add(o.p.dex);return o}):[];
 set(head+`<div class="pickr">${RK.map((t,i)=>`<button data-r="${i}" class="${i===rk?'on':''}">${t.type?icon(t.type):/grunt/i.test(t.name)?'<span class="mix">Mixed</span>':''}${esc(tname(t))}</button>`).join('')}</div>
-<h2>${esc(g.name)}</h2><div class="slots">${slots.map((l,i)=>`<div><h3>Slot ${i+1}</h3>${(l||[]).map(mini).join('')}</div>`).join('')}</div><small>● can be caught. Icons show weaknesses.</small>
-<h3>Suggested counters</h3><div class="slots">${team.map((o,i)=>o?`<button class="mini" data-id="${o.p.speciesId}">${pic(art(o.p))}${esc(o.p.speciesName)}<br>${esc(o.a.name)} + ${esc(o.b.name)}</button>`:'<div></div>').join('')}</div>`)}
+<h2>${g.type?icon(g.type)+' ':''}${esc(g.name)}</h2>${slots.map((l,i)=>`<h3>Slot ${i+1}</h3><div class="grid rk">${(l||[]).map(foe).join('')}</div>`).join('')}
+<h3>Suggested counters</h3><div class="grid rk">${team.map((o,i)=>o?card(o.p,o.p.speciesName,'',types(o.p),`Slot ${i+1}: ${esc(o.a.name)} + ${esc(o.b.name)}`):'').join('')||'<p>Counters appear once move data has loaded.</p>'}</div>`)}
 function openCard(p){const own=mine[p.speciesId]||{},ts=types(p),eff=f=>Object.keys(X).map(a=>[a,mult(a,ts)]).filter(([,v])=>f(v)).map(([a])=>chip(a)).join('')||'None',mv=l=>(l||[]).map(i=>moveRow(p,i)).join(''),opt=[...Array(16).keys()].reverse().map(i=>`<option>${i}</option>`).join('');
 show(d,`<div class="row"><button data-close="1">Close</button></div><div class="c ${aura(p)}" ${tint(types(p))}><img alt="" src="${art(p)}"><h2>#${p.dex} ${esc(p.speciesName)}</h2>${ts.map(chip).join('')}</div>
 <div class="box">${['caught','shiny','hundo','shadow'].map(k=>`<label class="k"><input type="checkbox" data-own="${k}"${own[k]?' checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>
@@ -214,15 +220,15 @@ const myTeam=(def,bd)=>TM.flatMap(t=>t.l.map(e=>({...own(e,def,bd),team:t.n}))).
 function myBox(def,bd){const l=myTeam(def,bd).slice(0,12);return`<h3>Your best team</h3>${l.length?l.map((x,i)=>`<div class="mv rw"><b>${i+1}</b>${pic(art(x.p))}<span>${esc(x.p.speciesName)}<small> Lv ${x.e.lv} · ${esc(x.team)}<br>${esc(x.a.name)} + ${esc(x.b.name)} · DPS ${x.dps.toFixed(1)}${i<6?' · in best 6':''}</small></span></div>`).join(''):'<p>Add your Pokémon under More → My teams.</p>'}`}
 function teams(head,set){const t=TM[tc]||TM[tc=0],opt=(p,l)=>(l||[]).map(i=>`<option value="${i}">${esc(M[i]?.name||i)}</option>`).join('');
 set(head+`<div class="pickr">${TM.map((x,i)=>`<button data-tm="${i}" class="${i===tc?'on':''}">${esc(x.n)}</button>`).join('')}<button data-ta="new">+ Team</button></div><div class="row"><button data-ta="ren">Rename</button><button data-ta="del">Delete</button></div>
-<div class="box"><input id="ta" list="pl" placeholder="Pokémon name"><datalist id="pl">${P.map(p=>`<option value="${esc(p.speciesName)}">`).join('')}</datalist><div id="tf"></div></div>
+<div class="box"><input id="ta" placeholder="Pokémon name" autocomplete="off"><div id="sg"></div><div id="tf"></div></div>
 <p>${t.l.length} Pokémon</p>${t.l.map((e,i)=>{const p=P.find(x=>x.speciesId===e.id);return p?`<div class="mv rw">${pic(art(p))}<span>${esc(p.speciesName)}<small> Lv ${e.lv}<br>${esc(M[e.f]?.name||e.f)} + ${esc(M[e.c]?.name||e.c)}</small></span><button data-rm="${i}">✕</button></div>`:''}).join('')}`);
-$('ta').oninput=()=>{const p=P.find(x=>x.speciesName.toLowerCase()===$('ta').value.trim().toLowerCase());$('tf').innerHTML=p?`<select id="ff">${opt(p,p.fastMoves)}</select><select id="fc">${opt(p,p.chargedMoves)}</select><label>Level <input id="fl" type="number" min="1" max="50" step=".5" value="40"></label><button data-add="${p.speciesId}">Add to team</button>`:''}}
+$('ta').oninput=()=>{suggest();const p=P.find(x=>x.speciesName.toLowerCase()===$('ta').value.trim().toLowerCase());$('tf').innerHTML=p?`<select id="ff">${opt(p,p.fastMoves)}</select><select id="fc">${opt(p,p.chargedMoves)}</select><label>Level <input id="fl" type="number" min="1" max="50" step=".5" value="40"></label><button data-add="${p.speciesId}">Add to team</button>`:''}}
 /* research and missions */
 let rq='',rt='',rm='field',RS=[],MS=null;
 async function research(head,set){const bar=`<div class="row"><button data-rm2="field" class="${rm==='field'?'on':''}">Field Research</button><button data-rm2="mis" class="${rm==='mis'?'on':''}">Missions</button></div><input id="rq" placeholder="Search task or Pokémon" value="${esc(rq)}">`;
 if(rm==='field'){RS=await get(SD+'research.min.json');set(head+bar+`<div class="pickr">${['','Catch','Throw','Battle','Spin','Evolve','Power'].map(k=>`<button data-rt="${k}" class="${rt===k?'on':''}">${k||'All'}</button>`).join('')}</div><div id="rl"></div>`)}
 else{MS??=await fetch('missions.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);set(head+bar+(MS?.items?.length?`<small>Read from Leek Duck event pages. Updated ${new Date(MS.updated).toLocaleString()}.</small><div id="rl"></div>`:'<p>No missions file yet. It appears after the GitHub robot’s first run.</p>'))}
-const list=()=>{const q=rq.toLowerCase(),el=$('rl');if(!el)return;el.innerHTML=rm==='field'?RS.filter(x=>(!rt||new RegExp(rt,'i').test(x.text))&&JSON.stringify([x.text,(x.rewards||[]).map(w=>w.name)]).toLowerCase().includes(q)).map(x=>`<details class="box"><summary>${esc(x.text)}<span class="rw">${(x.rewards||[]).slice(0,4).map(w=>pic(w.image)).join('')}</span></summary><div class="row">${(x.rewards||[]).map(w=>tile(w)).join('')}</div></details>`).join('')||'<p>No match.</p>':MS.items.filter(x=>JSON.stringify(x).toLowerCase().includes(q)).map(x=>`<details class="box"><summary>${esc(x.title)}<br><small>${esc(x.event)}</small></summary>${x.lines.map(l=>`<div>${esc(l)}</div>`).join('')}<a href="${esc(x.link)}" target="_blank" rel="noopener">Source: Leek Duck</a></details>`).join('')||'<p>No match.</p>'};
+const list=()=>{const q=rq.toLowerCase(),el=$('rl');if(!el)return;el.innerHTML=rm==='field'?RS.filter(x=>(!rt||new RegExp(rt,'i').test(x.text))&&JSON.stringify([x.text,(x.rewards||[]).map(w=>w.name)]).toLowerCase().includes(q)).map(x=>`<details class="box"><summary>${esc(x.text)}<span class="rw">${(x.rewards||[]).slice(0,4).map(w=>pic(w.image)).join('')}</span></summary><div class="row">${(x.rewards||[]).map(w=>tile(w)).join('')}</div></details>`).join('')||'<p>No match.</p>':MS.items.filter(x=>JSON.stringify(x).toLowerCase().includes(q)).map(x=>`<details class="box"><summary>${esc(x.title)}<br><small>${esc(x.event)}</small></summary>${mission(x.lines)}<a href="${esc(x.link)}" target="_blank" rel="noopener">Source: Leek Duck</a></details>`).join('')||'<p>No match.</p>'};
 list();if($('rq'))$('rq').oninput=e=>{rq=e.target.value;list()}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
 if(s.mv)moveCard(s.mv,s.of);else if(s.rm2){rm=s.rm2;draw()}else if(s.rt!==undefined){rt=s.rt;draw()}else if(s.tm){tc=+s.tm;draw()}
@@ -231,3 +237,33 @@ else if(s.add){TM[tc].l.push({id:s.add,f:$('ff').value,c:$('fc').value,lv:+$('fl
 new MutationObserver(themed).observe(document.body,{childList:true,subtree:true});
 /* coming back to Events fetches again */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='events')draw()});
+
+/* team name suggestions with pictures */
+function suggest(){const q=$('ta').value.trim().toLowerCase(),el=$('sg');if(!el)return;const l=q?P.filter(p=>p.speciesName.toLowerCase().includes(q)):[];
+el.innerHTML=l.some(p=>p.speciesName.toLowerCase()===q)?'':l.slice(0,8).map(p=>`<button class="sg ${aura(p)}" data-sg="${esc(p.speciesName)}">${pic(art(p))}<span>${esc(p.speciesName)}</span>${types(p).map(icon).join('')}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(b){$('ta').value=b.dataset.sg;$('ta').oninput()}});
+/* mission text laid out as steps, tasks and reward chips */
+const ITEM=['Poké Ball','Great Ball','Ultra Ball','Lucky Egg','Rare Candy','Razz Berry','Pinap Berry','Nanab Berry'];
+function mission(lines){let h='',card=null,qty='',text='';
+const tk=[];for(let i=0;i<lines.length;i++){const l=lines[i];if(!l.startsWith('IMG|')){tk.push(l);continue}
+const[,alt,src]=l.split('|');let n=alt;while(typeof lines[i+1]==='string'&&(lines[i+1].toLowerCase().startsWith(alt.toLowerCase())||/^×/.test(lines[i+1]))){const x=lines[++i];n=/^×/.test(x)?n.replace(/ ×.*/,'')+' '+x:x}tk.push({n,src})}
+lines=tk;
+const flushT=()=>{if(text)h+=`<p>${esc(text)}</p>`;text=''},flushC=()=>{if(qty&&card)card.r.push(`<span class="rc">${esc(qty)}</span>`);qty='';if(card){const two=/^Rank/.test(card.t)&&card.r.length===2;h+=`<div class="tk"><b>${esc(card.t)}</b><div>${card.r.map((x,i)=>two?`<span class="trk${i}"><small>${i?'Deluxe':'Basic'}</small>${x}</span>`:x).join('')}</div></div>`}card=null},
+chip=(n,img,id)=>{const x=`<span class="rc"${id?` data-id="${id}"`:''}>${img?`<img alt="" loading="lazy" src="${esc(img)}" onerror="this.remove()">`:''}${esc(n)}${qty?' '+esc(qty):''}</span>`;qty='';flushT();if(!card)card={t:'Rewards',r:[]};card.r.push(x)};
+lines=lines.slice();for(let i=0;i+2<lines.length;i++)if(/^×/.test(lines[i])&&lines[i+2]===lines[i])lines.splice(i+2,1);
+for(let i=0;i<lines.length;i++){const l=lines[i];
+if(l.n){const p=lookup(l.n);chip(l.n,l.src,p&&p.speciesId);continue}
+if(l==='RANK'){flushC();flushT();card={t:'Rank '+lines[++i],r:[]};continue}
+if(/^(Detailed|Compact)$/.test(l))continue;
+if(l==='STEP'){flushC();flushT();h+=`<h3>Step ${esc(lines[++i]||'')}</h3>`;continue}
+if(/^×/.test(l)){if(qty&&card)card.r.push(`<span class="rc">${esc(qty)}</span>`);qty=l;continue}
+if(/^rewards?$/i.test(l)){flushC();flushT();card={t:'Step rewards',r:[]};continue}
+if(/^(rank|basic|deluxe)$/i.test(l)){flushC();flushT();continue}
+if(/^\d{1,3}$/.test(l)){flushC();flushT();h+=`<h3>Rank ${l}</h3>`;continue}
+if(/^\d+ PTS$/i.test(l)){chip(l);continue}
+if(l.length<90&&/^(Catch|Make|Use|Spin|Win|Hatch|Send|Earn \d|Evolve|Power|Walk|Take|Transfer|Complete \d|Trade|Battle|Defeat|Purify|Explore)\b/.test(l)&&!/\.$/.test(l)){flushC();flushT();card={t:l,r:[]};continue}
+const p=l.length<40&&lookup(l);if(p){chip(l,art(p),p.speciesId);continue}
+const it=ITEM.find(n=>l===n||l===n+'s');if(it){chip(l,`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${it.toLowerCase().replace('é','e').replace(/ /g,'-')}.png`);continue}
+if(qty){chip(l);continue}
+flushC();if(text&&(/^[.,;)(]/.test(l)||(text.length>30&&!/[.!?:]$/.test(text))))text+=(/^[.,;)]/.test(l)?'':' ')+l;else{flushT();text=l}}
+flushC();flushT();return`<div class="ms">${h}</div>`}

@@ -1,5 +1,14 @@
 # What's new
 
+## 1.8
+- Card auras, inner glow and shine matched to Pokédex Ultra.
+
+## 1.7
+- Full event details in the app, reward names and pictures, Basic and Deluxe ranks, new Team Rocket cards.
+
+## 1.6
+- Holographic cards, Paradox glow, Missions as cards with pictures, tidier Research, Tiers, top menu and team search.
+
 ## 1.5 (Massive Update)
 - My teams, Missions, move cards, long-press stats, themed filters, new cards, event refresh, Rocket fixes.
 
