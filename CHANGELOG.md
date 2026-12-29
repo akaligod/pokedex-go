@@ -1,5 +1,8 @@
 # What's new
 
+## 1.5 (Massive Update)
+- My teams, Missions, move cards, long-press stats, themed filters, new cards, event refresh, Rocket fixes.
+
 ## 1.3.1
 - Fixed cut-off pictures, invisible weakness icons and stale files after updates.
 
