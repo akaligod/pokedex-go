@@ -1,5 +1,8 @@
 # What's new
 
+## 2.2
+- 3D buttons, slim menu, new Compare, tier explanations, Plus move raid damage, Unreleased fix.
+
 ## 2.1
 - Research crash fix, battle stats, Compare, all levels with CP box, Pokédex filters, raid order, Mega Level damage.
 
