@@ -1,5 +1,8 @@
 # What's new
 
+## 2.5 (Large Update · New Features)
+- Menu and filter buttons, raid search string, Today screen, best from your collection, wishlist.
+
 ## 2.2
 - 3D buttons, slim menu, new Compare, tier explanations, Plus move raid damage, Unreleased fix.
 

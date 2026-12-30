@@ -57,7 +57,9 @@ const BALL={1500:'great',2500:'ultra',10000:'master'};
 const pick=(list,cur)=>`<div class="row">${list.map(([k,n])=>`<button data-sub="${k}" class="${k===cur?'on':''}${C[k]?' ty':''}"${C[k]?` style="--t:${C[k]}"`:''}>${icon(k)}${BALL[k]?`<img class="ball" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${BALL[k]}-ball.png">`:''}${n}</button>`).join('')}</div>`;
 const rows=(a,f)=>`<div class="grid">${a.map(f).join('')}</div>`,pic=x=>x?`<img alt="" src="${esc(x)}">`:'';
 const find=n=>P.find(p=>p.speciesName.toLowerCase()===n.toLowerCase());
-const NEWS=[['2.2','Data check',['3D buttons and a slimmer menu','Compare with full cards, IVs, levels and a summary','Tier list explains each rank','Raid damage for Plus moves','Fixed Unreleased labels']],
+const BIG={'2.5':'✦ Large Update · New Features ✦','1.5':''};
+const NEWS=[['2.5','Trainer tools',['Menu and filters now open with a button','Copy a search string for any raid boss','Today screen with raids, events and Raid Hour','Best counters from your own collection','Wishlist for the Pokémon you are hunting','Unreleased moved into the drop-down']],
+['2.2','Data check',['3D buttons and a slimmer menu','Compare with full cards, IVs, levels and a summary','Tier list explains each rank','Raid damage for Plus moves','Fixed Unreleased labels']],
 ['2.1','Battle data',['Battle stats on every Pokémon','Compare Pokémon side by side','Every level and a CP box in the calculator','New Pokédex filters and ordered raid tiers']],
 ['2.0','Hebrew',['The app is now available in Hebrew']],
 ['1.9','Mythicals',['Permanent Mythical research is searchable','Cleaner reward cards with a gold shiny mark']],
@@ -72,11 +74,11 @@ const NEWS=[['2.2','Data check',['3D buttons and a slimmer menu','Compare with f
 ['1.1','New look',['Pokédex Ultra cards, borders and glow','Type labels with icons','Poké Ball league icons','Shiny mark in the top corner','Stray code removed from research tasks']],
 ['1.0','First release',['Pokédex, raids, PvP, tiers, events, research, eggs, Team Rocket and backup']]];
 function patch(){const col=['#ffb300','#22e5ff','#2ee59d','#b266ff','#ff8a1f','#ff4f9a','#ff5252','#7c9cff'].sort(()=>Math.random()-.5),ball=i=>`<i class="pb b${i}" aria-hidden="true"></i>`;
-d.onchange=null;show(d,`<div class="row"><button data-close="1">Close</button></div>${NEWS.map(([v,n,l],i)=>`<h2 class="ver" style="--v:${col[i%col.length]}"><span>Version ${v}${ball(1)}${ball(2)}${ball(3)}</span> <small>${n}</small></h2><div class="box"><ul>${l.map(s=>`<li>${s}</li>`).join('')}</ul></div>`).join('')}`)}
+d.onchange=null;show(d,`<div class="row"><button data-close="1">Close</button></div>${NEWS.map(([v,n,l],i)=>`<h2 class="ver" style="--v:${col[i%col.length]}"><span>Version ${v}${ball(1)}${ball(2)}${ball(3)}</span> <small>${n}</small>${BIG[v]?`<em class="big">${BIG[v]}</em>`:''}</h2><div class="box"><ul>${l.map(s=>`<li>${s}</li>`).join('')}</ul></div>`).join('')}`)}
 let turn=0;
 async function draw(){const t=++turn,q=$('q').value.trim().toLowerCase(),set=h=>{if(t===turn)m.innerHTML=h};
 $('nav').innerHTML=Object.entries(tabs).map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('');
-try{if(tab==='dex'){const f=sub||'all',l=P.filter(p=>!/_shadow$/.test(p.speciesId)&&(unrel||p.released!==false)&&(!q||p.speciesName.toLowerCase().includes(q)||String(p.dex)===q)&&(f==='all'||(f==='missing'?!mine[p.speciesId]?.caught:mine[p.speciesId]?.[f])));l.splice(0,l.length,...dexF([...l]));
+try{if(tab==='dex'){const f=sub||'all',l=P.filter(p=>!/_shadow$/.test(p.speciesId)&&(unrel||TF.dc==='unrel'||p.released!==false)&&(!q||p.speciesName.toLowerCase().includes(q)||String(p.dex)===q)&&(f==='all'||(f==='missing'?!mine[p.speciesId]?.caught:mine[p.speciesId]?.[f])));l.splice(0,l.length,...dexF([...l]));
 const n=k=>Object.values(mine).filter(v=>v[k]).length;
 set(pick([['all','All'],['missing','Missing'],['caught','Caught'],['shiny','Shiny'],['hundo','Hundo']],f)+`<p>${n('caught')} caught · ${n('shiny')} shiny · ${n('hundo')} hundo · <label class="k"><input type="checkbox" id="un"${unrel?' checked':''}>Unreleased</label></p>`+dexBar()+rows(l.slice(0,limit),p=>card(p))+(l.length>limit?'<div class="row"><button data-more="1">Show more</button></div>':''))}
 else if(tab==='pvp'){const k=sub||'1500';set(pick([['1500','Great'],['2500','Ultra'],['10000','Master']],k)+'<p>Loading…</p>');const r=await get(PV+`rankings/all/overall/rankings-${k}.json`);
@@ -338,3 +340,38 @@ const openPlain=openCard;openCard=p=>{openPlain(p);if(!WHY)return;const v=q=>cal
 $('d').querySelector('.c')?.insertAdjacentHTML('afterend',`<div class="box"><b>${T('Why this rank','למה הדירוג הזה')}</b><p>#${WHY.n} · ${WHY.g}. ${T('Grades compare each score with the best in this list: S 92%+, A 84%+, B 76%+, C 68%+. Best moves','הציון משווה כל תוצאה לטובה ביותר ברשימה: S מ־92%, A מ־84%, B מ־76%, C מ־68%. המהלכים הטובים ביותר')}: ${esc(me.moves)}</p><ul>${vs(WHY.top,'Against number one','מול מקום ראשון')}${vs(WHY.up,'Just above it','מעליו')}${vs(WHY.down,'Just below it','מתחתיו')}</ul></div>`);WHY=null};
 /* Hebrew for patch notes */
 'Data check=בדיקת נתונים|3D buttons and a slimmer menu=כפתורים בתלת־ממד ותפריט צר יותר|Compare with full cards, IVs, levels and a summary=השוואה עם כרטיסים מלאים, IV, רמות וסיכום|Tier list explains each rank=טבלת הדירוג מסבירה כל מקום|Raid damage for Plus moves=נזק בפשיטות למהלכי פלוס|Fixed Unreleased labels=תוקנו תוויות טרם שוחרר|Battle data=נתוני קרב|Battle stats on every Pokémon=נתוני קרב לכל פוקימון|Compare Pokémon side by side=השוואת פוקימונים זה לצד זה|Every level and a CP box in the calculator=כל הרמות ותיבת CP במחשבון|New Pokédex filters and ordered raid tiers=מסננים חדשים בפוקידע ופשיטות לפי הסדר|Sort: Effective DPS=מיון: DPS אפקטיבי|Raids and gyms=פשיטות ומכונים|Damage=נזק|Duration=משך|Energy=אנרגיה|Effect chance=סיכוי להשפעה'.split('|').forEach(x=>{const[k,v]=x.split('=');HE[k]=v});
+
+/* 2.5: menu and filters on demand */
+const HB=localStorage.getItem('go-lang')==='he',L2=(en,he)=>HB?he:en;
+{const b=document.createElement('button');b.id='menub';b.textContent=L2('☰ Menu','☰ תפריט');document.querySelector('header h1').appendChild(b);
+b.onclick=()=>document.body.classList.toggle('mo');$('nav').addEventListener('click',()=>setTimeout(()=>document.body.classList.remove('mo')));
+const main=$('m'),f=document.createElement('button');f.id='filb';f.onclick=()=>{document.body.classList.toggle('fo');label()};
+const label=()=>{const n=Object.entries(TF).filter(([k,v])=>v&&!['ds','mode','type','cat','sort'].includes(k)).length+(main.querySelector('[data-f].on')&&main.querySelector('[data-f].on').dataset.f!=='all'?1:0),t=L2('Filters','מסננים')+(n?` (${n})`:'')+(document.body.classList.contains('fo')?' ▴':' ▾');if(f.textContent!==t)f.textContent=t};
+const put=()=>{const dex=main.querySelector('#un');document.body.classList.toggle('dx',!!dex);if(dex){if(main.firstChild!==f)main.prepend(f);dex.closest('p').classList.add('cnt');label()}};
+new MutationObserver(put).observe(main,{childList:true});put();
+const t=document.createElement('button');t.id='todayb';t.textContent=L2('Today','היום');t.onclick=()=>today();const n=$('nav'),add=()=>{if(!t.isConnected)n.appendChild(t)};new MutationObserver(add).observe(n,{childList:true});add()}
+/* wishlist */
+let WISH=load('wish',[]);
+const has=(text,name)=>new RegExp('\\b'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(text);
+async function today(){d.onchange=null;show(d,`<div class="row"><button data-close="1">${L2('Close','סגירה')}</button></div><h2>${L2('Today','היום')}</h2><div id="td">${L2('Loading…','טוען…')}</div>`);
+const j=f=>fetch(SD+f+'?'+Date.now()).then(r=>r.json()).catch(()=>null),[r,ev]=await Promise.all([j('raids.min.json'),j('events.min.json')]),el=$('td');if(!el)return;
+const now=Date.now(),at=x=>new Date(x).getTime(),left=ms=>{const h=Math.max(1,Math.round(ms/36e5));return h<48?h+L2(' h',' שע׳'):Math.round(h/24)+L2(' days',' ימים')},
+live=(ev||[]).filter(e=>at(e.start)<=now&&at(e.end)>now).sort((a,b)=>at(a.end)-at(b.end)),next=(ev||[]).filter(e=>/raid-hour/.test(e.eventType)&&at(e.end)>now).sort((a,b)=>at(a.start)-at(b.start))[0],
+big=(r||[]).filter(x=>/5|mega|elite|primal/i.test(x.tier)),
+evRow=(e,t)=>`<div class="box td">${pic(e.image)}<b>${esc(e.name)}</b><small>${t}</small></div>`,
+wishes=WISH.map(n=>{const hits=[...(r||[]).filter(x=>has(x.name,n)).map(x=>x.name+' · '+x.tier),...(ev||[]).filter(e=>at(e.end)>now&&has(e.name+' '+JSON.stringify(e.extraData||{}),n)).map(e=>e.name)];return`<div class="box td"><b>★ ${esc(n)}</b><small>${hits.length?hits.map(esc).join('<br>'):L2('Not in current raids or listed events','לא בפשיטות או באירועים הנוכחיים')}</small></div>`}).join('');
+el.innerHTML=(r&&ev?'':`<p>${L2('Some data could not load.','חלק מהנתונים לא נטענו.')}</p>`)+
+`<h3>${L2('Raid Hour','שעת פשיטות')}</h3>${next?evRow(next,at(next.start)>now?L2('Starts in ','מתחיל בעוד ')+left(at(next.start)-now):L2('On now','מתקיים עכשיו')):`<p>${L2('None listed.','אין ברשימה.')}</p>`}
+<h3>${L2('Raid bosses','בוסים בפשיטות')}</h3><div class="tdg">${big.map(x=>`<div class="box td">${pic(x.image)}<b>${esc(x.name)}</b><small>100%: ${x.combatPower?.normal?.max??'—'} / ${x.combatPower?.boosted?.max??'—'}</small></div>`).join('')}</div>
+<h3>${L2('Events running','אירועים פעילים')}</h3>${live.slice(0,8).map(e=>evRow(e,L2('Ends in ','מסתיים בעוד ')+left(at(e.end)-now))).join('')}
+<h3>${L2('Wishlist','רשימת משאלות')}</h3>${wishes||`<p>${L2('Star a Pokémon to add it here.','סמנו פוקימון בכוכב כדי להוסיף אותו.')}</p>`}`}
+/* star on each Pokémon card */
+const openWithWhy=openCard;openCard=p=>{openWithWhy(p);const n=p.speciesName.replace(/ \(.*\)/,'');$('d').querySelector('.c')?.insertAdjacentHTML('afterend',`<button class="wish" data-wish="${esc(n)}">${WISH.includes(n)?'★ '+L2('On wishlist','ברשימת המשאלות'):'☆ '+L2('Add to wishlist','הוספה לרשימת המשאלות')}</button>`)};
+/* raid boss: search string and counters from your own Pokémon */
+const bossPlain=boss;boss=x=>{bossPlain(x);const t=x.types.map(y=>y.name.toLowerCase()),str=Object.keys(X).filter(a=>mult(a,t)>1).map(a=>'@'+a).join(','),
+own=P.filter(p=>mine[p.speciesId.replace(/_shadow$/,'')]?.c||mine[p.speciesId]?.caught).filter(p=>!/_shadow$|_mega|_primal/.test(p.speciesId)).map(p=>({p,...attack(p,{def:t})})).filter(o=>o.s).sort((a,b)=>b.s-a.s).slice(0,6);
+$('d').querySelector('h2')?.insertAdjacentHTML('afterend',`<div class="box"><b>${L2('Search string for Pokémon GO','מחרוזת חיפוש ל־Pokémon GO')}</b><code dir="ltr">${str}</code><button data-copy="${str}">${L2('Copy','העתקה')}</button></div><div class="box"><b>${L2('Best from your collection','הטובים ביותר מהאוסף שלך')}</b>${own.map((o,i)=>`<div class="own">${i+1}. ${pic(art(o.p))}<span>${esc(o.p.speciesName)}<small>${esc(o.a.name)} + ${esc(o.b.name)}</small></span></div>`).join('')||`<p>${Object.values(mine).some(v=>v.caught)?L2('No move data yet. Close this and open it again in a moment.','נתוני המהלכים עדיין לא נטענו. סגרו ופתחו שוב בעוד רגע.'):L2('Mark Pokémon as caught to see them here.','סמנו פוקימונים כנתפסו כדי לראות אותם כאן.')}</p>`}</div>`)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.wish){const n=b.dataset.wish,on=!WISH.includes(n);WISH=on?[...WISH,n]:WISH.filter(x=>x!==n);keep('wish',WISH);b.textContent=on?'★ '+L2('On wishlist','ברשימת המשאלות'):'☆ '+L2('Add to wishlist','הוספה לרשימת המשאלות')}
+else if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).then(()=>b.textContent=L2('Copied ✓','הועתק ✓'),()=>b.textContent=L2('Press and hold the text to copy','לחצו לחיצה ארוכה על הטקסט להעתקה'))}});
+'Trainer tools=כלים למאמנים|✦ Large Update · New Features ✦=✦ עדכון גדול · תכונות חדשות ✦|Menu and filters now open with a button=התפריט והמסננים נפתחים בלחיצה|Copy a search string for any raid boss=העתקת מחרוזת חיפוש לכל בוס פשיטה|Today screen with raids, events and Raid Hour=מסך היום עם פשיטות, אירועים ושעת פשיטות|Best counters from your own collection=היריבים הטובים ביותר מהאוסף שלך|Wishlist for the Pokémon you are hunting=רשימת משאלות לפוקימונים שאתם מחפשים|Unreleased moved into the drop-down=טרם שוחרר עבר לתפריט הנפתח'.split('|').forEach(x=>{const[k,v]=x.split('=');HE[k]=v});
