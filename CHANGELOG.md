@@ -1,5 +1,8 @@
 # What's new
 
+## 2.1
+- Research crash fix, battle stats, Compare, all levels with CP box, Pokédex filters, raid order, Mega Level damage.
+
 ## 2.0
 - Hebrew, with a language button in the header.
 

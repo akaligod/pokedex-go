@@ -24,7 +24,7 @@ const weak=ts=>ts.length?Object.keys(X).filter(a=>mult(a,ts)>1).map(chip).join('
 /* one picture tile for any Pokémon named in live data */
 const tile=(x,note='')=>{const p=lookup(x.name),ts=x.types?.map(t=>t.name||t)||(p?types(p):[]),tag=p?'button':'div';return`<${tag} class="c ${aura(p)}" ${tint(ts)}${p?` data-id="${p.speciesId}"`:''}>${pic(x.image||(p&&art(p)))}<b>${esc(x.name)}</b>${x.canBeShiny?shine:''}<br><span class="ts">${ts.map(chip).join('')}</span>${ts.length?`<span class="w">Weak to<br>${weak(ts)}</span>`:''}${note?`<small>${note}</small>`:''}</${tag}>`};
 
-const CPM={15:.51739395,20:.5974,25:.667934,40:.7903,50:.8403};
+const CPM={};{const c=[.094,.16639787,.21573247,.25572005,.29024988,.3210876,.34921268,.3752356,.39956728,.4225,.44310755,.46279839,.48168495,.49985844,.51739395,.53435433,.55079269,.56675452,.5822789,.5974,.61215729,.62656713,.64065295,.65443563,.667934,.68116492,.69414365,.70688421,.71939909,.7317,.73776948,.74378943,.74976104,.75568551,.76156384,.76739717,.7731865,.77893275,.78463697,.7903];for(let l=41;l<=51;l++)c.push(.7903+(l-40)*.005);c.forEach((v,i)=>{CPM[i+1]=v;if(c[i+1])CPM[i+1.5]=Math.sqrt((v*v+c[i+1]**2)/2)})}
 const cp=(p,l,a=15,b=15,c=15)=>Math.max(10,Math.floor((p.baseStats.atk+a)*Math.sqrt((p.baseStats.def+b)*(p.baseStats.hp+c))*CPM[l]**2/10));
 let P=[],M={},tab='dex',limit=60,sub='',unrel=false;const mine=load('mine',{});
 const types=p=>p.types.filter(t=>t!=='none');
@@ -57,7 +57,8 @@ const BALL={1500:'great',2500:'ultra',10000:'master'};
 const pick=(list,cur)=>`<div class="row">${list.map(([k,n])=>`<button data-sub="${k}" class="${k===cur?'on':''}${C[k]?' ty':''}"${C[k]?` style="--t:${C[k]}"`:''}>${icon(k)}${BALL[k]?`<img class="ball" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${BALL[k]}-ball.png">`:''}${n}</button>`).join('')}</div>`;
 const rows=(a,f)=>`<div class="grid">${a.map(f).join('')}</div>`,pic=x=>x?`<img alt="" src="${esc(x)}">`:'';
 const find=n=>P.find(p=>p.speciesName.toLowerCase()===n.toLowerCase());
-const NEWS=[['2.0','Hebrew',['The app is now available in Hebrew']],
+const NEWS=[['2.1','Battle data',['Battle stats on every Pokémon','Compare Pokémon side by side','Every level and a CP box in the calculator','New Pokédex filters and ordered raid tiers']],
+['2.0','Hebrew',['The app is now available in Hebrew']],
 ['1.9','Mythicals',['Permanent Mythical research is searchable','Cleaner reward cards with a gold shiny mark']],
 ['1.8.1','Flicker fix',['Opened cards no longer use the effects that could flash black']],
 ['1.8','Pokédex Ultra glow',['Card auras, inner glow and shine matched to Pokédex Ultra']],
@@ -80,7 +81,7 @@ set(pick([['all','All'],['missing','Missing'],['caught','Caught'],['shiny','Shin
 else if(tab==='pvp'){const k=sub||'1500';set(pick([['1500','Great'],['2500','Ultra'],['10000','Master']],k)+'<p>Loading…</p>');const r=await get(PV+`rankings/all/overall/rankings-${k}.json`);
 set(pick([['1500','Great'],['2500','Ultra'],['10000','Master']],k)+rows(r.map((x,i)=>({x,i,p:P.find(p=>p.speciesId===x.speciesId)})).filter(o=>o.p&&(!q||o.x.speciesName.toLowerCase().includes(q))).slice(0,60),o=>card(o.p,`#${o.i+1} · ${o.x.score}<br>${o.x.moveset.map(v=>esc(M[v]?.name||v)).join(', ')}<span class="iv">${(v=>`Rank 1 IV <b>${v.iv}</b><span>Atk / Def / Sta</span><br>Level ${v.l} · CP ${v.cp}`)(ivs(o.p,+k))}</span>`)))}
 else if(tab==='tiers')tiers(set);
-else if(tab==='raids'){set('Loading…');const r=await get(SD+'raids.min.json');RB=r;set([...new Set(r.map(x=>x.tier))].map(tr=>`<h2>${esc(tr)}</h2>`+rows(r.filter(x=>x.tier===tr),x=>`<button class="c ${aura(lookup(x.name))}" ${tint(x.types.map(y=>y.name))} data-i="${r.indexOf(x)}" data-boss="${esc(x.types.map(y=>y.name).join(' '))}" data-name="${esc(x.name)}">${lookup(x.name)&&!/ wearing /.test(x.name)?pic(art(lookup(x.name))):pic(x.image).replace('<img','<img class="big"')}<b>${esc(x.name)}</b><br><span class="ts">${x.types.map(y=>chip(y.name)).join('')}</span><br><span class="w">Weak to<br>${weak(x.types.map(y=>y.name))}</span><small>100%: ${x.combatPower?.normal?.max??'?'} / ${x.combatPower?.boosted?.max??'?'}</small>${x.canBeShiny?shine:''}</button>`)).join(''))}
+else if(tab==='raids'){set('Loading…');const r=await get(SD+'raids.min.json');RB=r;set([...new Set(r.map(x=>x.tier))].sort((a,b)=>tierRank(a)-tierRank(b)).map(tr=>`<h2>${esc(tr)}</h2>`+rows(r.filter(x=>x.tier===tr),x=>`<button class="c ${aura(lookup(x.name))}" ${tint(x.types.map(y=>y.name))} data-i="${r.indexOf(x)}" data-boss="${esc(x.types.map(y=>y.name).join(' '))}" data-name="${esc(x.name)}">${lookup(x.name)&&!/ wearing /.test(x.name)?pic(art(lookup(x.name))):pic(x.image).replace('<img','<img class="big"')}<b>${esc(x.name)}</b><br><span class="ts">${x.types.map(y=>chip(y.name)).join('')}</span><br><span class="w">Weak to<br>${weak(x.types.map(y=>y.name))}</span><small>100%: ${x.combatPower?.normal?.max??'?'} / ${x.combatPower?.boosted?.max??'?'}</small>${x.canBeShiny?shine:''}</button>`)).join(''))}
 else if(tab==='events'){set('Loading…');const r=await (await fetch(SD+'events.min.json?'+Date.now(),{cache:'no-store'})).json(),now=Date.now();
 EV=r.filter(e=>!e.end||new Date(e.end)>now).sort((a,b)=>new Date(a.start)-new Date(b.start));
 const part=(n,on)=>{const h=EV.map((e,i)=>(!e.start||new Date(e.start)<=now)===on?`<button class="ev" data-ev="${i}">${pic(e.image)}<span><b>${esc(e.name)}</b><small>${esc(e.heading)}</small><em>${left(e)}</em></span></button>`:'').join('');return h&&`<h2 class="eh">${n}${on?'<button data-fresh="1">⟳ Refresh</button>':''}</h2>${on?`<small>Updated ${new Date().toLocaleTimeString()}</small>`:''}<div class="evs">${h}</div>`};
@@ -92,7 +93,7 @@ if(k==='research')await research(head,set)
 else if(k==='team')teams(head,set)
 else if(k==='eggs'){const r=await get(SD+'eggs.min.json');set(head+[...new Set(r.map(x=>x.eggType))].map(e=>`<h2>${esc(e)}</h2>`+rows(r.filter(x=>x.eggType===e),x=>tile(x))).join(''))}
 else{RK=await get(SD+'rocketLineups.min.json');rocket(head,set)}}}
-catch(e){console.error(e);set('Couldn’t load this data. Check your connection and try again.')}}
+catch(e){console.error(e);set('Couldn’t load this data. Check your connection and try again.<div class="row"><button onclick="location.reload()">Try again</button></div>')}}
 let EV=[];
 const when=s=>s?new Date(s).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'To be announced';
 const left=e=>{const on=!e.start||new Date(e.start)<=Date.now(),t=on?e.end:e.start;if(!t)return'Time to be announced';const h=Math.max(1,Math.round((new Date(t)-Date.now())/36e5));return(on?'Ends in ':'Starts in ')+(h<48?h+' h':Math.round(h/24)+' days')};
@@ -144,9 +145,11 @@ show(d,`<div class="row"><button data-close="1">Close</button></div><div class="
 <div class="box">${['caught','shiny','hundo','shadow'].map(k=>`<label class="k"><input type="checkbox" data-own="${k}"${own[k]?' checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>
 <div class="box"><div class="stats"><div>Attack<b>${p.baseStats.atk}</b></div><div>Defense<b>${p.baseStats.def}</b></div><div>Stamina<b>${p.baseStats.hp}</b></div></div>
 <table class="cp"><tr><td colspan="2"><b>100% CP (15/15/15)</b></td></tr>${[['Research reward (Lv 15)',15],['Raid catch (Lv 20)',20],['Raid, weather boost (Lv 25)',25],['Level 40',40],['Level 50',50]].map(([n,l])=>`<tr><td>${n}</td><td>${cp(p,l)}</td></tr>`).join('')}</table></div>
+<div class="box"><b>Battle stats</b>${stats(p)||"<p>No move data for this Pokémon yet.</p>"}</div>
+<div class="box"><button data-cmp="${p.speciesId}">Add to Compare</button></div>
 <div class="box"><b>Weak to</b><br>${eff(v=>v>1)}<br><b>Resists</b><br>${eff(v=>v<1)}</div>
 <div class="box"><span class="mv leg key">Legacy / Elite TM</span><span class="mv fus key">Fusion, form or Super Mega</span><br><b>Fast moves</b>${mv(p.fastMoves)}<b>Charged moves</b>${mv(p.chargedMoves)}${mv(p.extraChargedMoves)}</div>
-<div class="box"><b>CP and IV calculator</b><div class="ivg"><label>Level<select id="lv">${[20,25,40,50].map(l=>`<option value="${l}">${l}</option>`)}</select></label><label>Attack<select id="ia">${opt}</select></label><label>Defense<select id="ib">${opt}</select></label><label>Stamina<select id="ic">${opt}</select></label></div><p id="out"></p></div>
+<div class="box"><b>CP and IV calculator</b><div class="ivg"><label>Level<select id="lv">${Object.keys(CPM).map(Number).sort((a,b)=>a-b).map(l=>`<option value="${l}"${l===20?' selected':''}>${l}</option>`).join('')}</select></label><label>Your CP<input id="mycp" type="number" inputmode="numeric"></label><label>Attack<select id="ia">${opt}</select></label><label>Defense<select id="ib">${opt}</select></label><label>Stamina<select id="ic">${opt}</select></label></div><p id="out"></p></div>
 <h3>Best raid counters</h3>${counters(best(ts,null,6))}`,p);
 const calc=()=>{$('out').textContent=`CP ${cp(p,$('lv').value,+$('ia').value,+$('ib').value,+$('ic').value)} · IV ${Math.round((+$('ia').value+ +$('ib').value+ +$('ic').value)/45*100)}%`};calc();
 d.onchange=e=>{const k=e.target.dataset.own;if(!k)return calc();const o=mine[p.speciesId]||={};e.target.checked?o[k]=1:delete o[k];keep('mine',mine)}}
@@ -202,17 +205,18 @@ const sel=(id,list)=>`<select data-tf="${id}">${list.map(([v,n])=>`<option value
 const TYPES=()=>Object.keys(C).map(t=>[t,t[0].toUpperCase()+t.slice(1)]);
 /* Pokédex filters */
 const GEN=[0,151,251,386,493,649,721,809,905,1025];
-const dexBar=()=>`<div class="flt">${sel('t1',[['','Type 1'],...TYPES()])}${sel('t2',[['','Type 2'],...TYPES()])}${sel('gen',[['','All generations'],...GEN.slice(1).map((g,i)=>[String(i+1),'Generation '+(i+1)])])}${sel('dc',[['','All Pokémon'],['legendary','Legendary'],['mythical','Mythical'],['ultrabeast','Ultra Beast'],['mega','Mega / Primal']])}${sel('ds',[['','Sort: number'],['name','Sort: name'],['cp','Sort: Max CP']])}</div>`;
-function dexF(l){const{t1,t2,gen,dc,ds}=TF;l=l.filter(p=>(!t1||types(p).includes(t1))&&(!t2||types(p).includes(t2))&&(!gen||p.dex>GEN[gen-1]&&p.dex<=GEN[gen])&&(!dc||(dc==='mega'?/_(mega|primal)/.test(p.speciesId):(p.tags||[]).includes(dc))));
-return ds==='name'?l.sort((a,b)=>a.speciesName.localeCompare(b.speciesName)):ds==='cp'?l.sort((a,b)=>cp(b,50)-cp(a,50)):l}
+const dexBar=()=>`<div class="flt">${sel('t1',[['','Type'],...TYPES()])}${sel('ma',mins('attack'))}${sel('md',mins('defense'))}${sel('ms',mins('stamina'))}${sel('gen',[['','All generations'],...GEN.slice(1).map((g,i)=>[String(i+1),'Generation '+(i+1)])])}${sel('dc',[['','All Pokémon'],['unrel','Unreleased'],['legendary','Legendary'],['mythical','Mythical'],['ultrabeast','Ultra Beast'],['mega','Mega / Primal']])}${sel('ds',[['','Sort: number'],['atk','Sort: attack'],['def','Sort: defense'],['hp','Sort: stamina'],['dps','Sort: DPS'],['edps','Sort: eDPS'],['tdo','Sort: TDO'],['dmg','Sort: move damage'],['spd','Sort: attack speed'],['name','Sort: name'],['cp','Sort: Max CP']])}</div>`;
+function dexF(l){const{t1,t2,gen,dc,ds,ma,md,ms}=TF;l=l.filter(p=>(!t1||types(p).includes(t1))&&(!ma||p.baseStats.atk>=+ma)&&(!md||p.baseStats.def>=+md)&&(!ms||p.baseStats.hp>=+ms)&&(dc!=='unrel'||p.released===false)&&(!gen||p.dex>GEN[gen-1]&&p.dex<=GEN[gen])&&(!dc||dc==='unrel'||(dc==='mega'?/_(mega|primal)/.test(p.speciesId):(p.tags||[]).includes(dc))));
+return ds==='name'?l.sort((a,b)=>a.speciesName.localeCompare(b.speciesName)):ds==='cp'?l.sort((a,b)=>cp(b,50)-cp(a,50)):SK[ds]?l.sort((a,b)=>SK[ds](b)-SK[ds](a)):l}
 /* move cards */
 let PVM={};
 moveRow=(p,i)=>{const m=M[i],plus=(p.extraChargedMoves||[]).includes(i),k=plus||FUSE.includes(i)?'fus':[...(p.eliteMoves||[]),...(p.legacyMoves||[])].includes(i)?'leg':'';
 return`<button class="mv ${k}" data-mv="${i}" data-of="${p.speciesId}">${m?chip(m.type):''}<span>${esc(m?.name||i)}${plus?' <small>Super Mega</small>':''}</span></button>`};
 function moveCard(i,id){const m=M[i]||{},p=P.find(x=>x.speciesId===id),r=mv(i),fast=(p.fastMoves||[]).includes(i);
-const how=(p.extraChargedMoves||[]).includes(i)?'Super Mega Evolution move.':FUSE.includes(i)?'Comes from a fusion, form change or special item, not a normal TM.':(p.eliteMoves||[]).includes(i)?'Elite TM, or a limited event.':(p.legacyMoves||[]).includes(i)?'Legacy move: not available from a normal TM.':`Normal ${fast?'Fast':'Charged'} TM, catching or evolving.`;
+const plus=(p.extraChargedMoves||[]).includes(i),lv=plus?`<div class="box"><b>Damage by Mega Level</b><table class="cp">${[['Base',1],['High',1.1],['Max',1.2],['Super Max',1.3]].map(([n,x])=>`<tr><td>${n} ×${x}</td><td>PvP ${m.power?Math.round(m.power*x*10)/10:'?'}${r?.power?' · Raid '+Math.round(r.power*x):''}</td></tr>`).join('')}</table>${r?.power?'':'<small>Raid base damage is not published.</small>'}</div>`:'';
+const how=i==='DRAGON_ASCENT'?'Use a Meteorite. It comes from Rayquaza research during events, or rarely from Mega Rayquaza raids. Not an Elite TM.':(p.extraChargedMoves||[]).includes(i)?'Super Mega Evolution move.':FUSE.includes(i)?'Comes from a fusion, form change or special item, not a normal TM.':(p.eliteMoves||[]).includes(i)?'Elite TM, or a limited event.':(p.legacyMoves||[]).includes(i)?'Legacy move: not available from a normal TM.':`Normal ${fast?'Fast':'Charged'} TM, catching or evolving.`;
 const rows=a=>`<table class="cp">${a.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
-pop.onclick=null;pop.innerHTML=`<h2>${esc(m.name||i)}</h2>${chip(m.type||'normal')}<div class="box"><b>Raids and gyms</b>${r&&r.power?rows([['Damage',r.power],['Duration',r.t+' s'],['Energy',(r.e>0?'+':'')+r.e],['DPS',(r.power/r.t).toFixed(1)]]):'<br>No raid numbers published.'}<br><b>PvP</b>${rows([['Damage',m.power??'?'],['Energy',fast?'+'+(m.energyGain??'?'):'-'+(m.energy??'?')],...(fast?[['Turns',m.turns??(m.cooldown||0)/500]]:[]),...(m.buffApplyChance?[['Effect chance',Math.round(m.buffApplyChance*100)+'%'],['Stat change (Atk / Def)',(m.buffs||[]).join(' / ')+' '+(m.buffTarget==='self'?'user':'opponent')]]:[])])}<p><b>How to get it on ${esc(p.speciesName)}:</b> ${how}</p></div><button onclick="pop.close()">Close</button>`;pop.showModal()}
+pop.onclick=null;pop.innerHTML=`<h2>${esc(m.name||i)}</h2>${chip(m.type||'normal')}${lv}<div class="box"><b>Raids and gyms</b>${r&&r.power?rows([['Damage',r.power],['Duration',r.t+' s'],['Energy',(r.e>0?'+':'')+r.e],['DPS',(r.power/r.t).toFixed(1)]]):'<br>No raid numbers published.'}<br><b>PvP</b>${rows([['Damage',m.power??'?'],['Energy',fast?'+'+(m.energyGain??'?'):'-'+(m.energy??'?')],...(fast?[['Turns',m.turns??(m.cooldown||0)/500]]:[]),...(m.buffApplyChance?[['Effect chance',Math.round(m.buffApplyChance*100)+'%'],['Stat change (Atk / Def)',(m.buffs||[]).join(' / ')+' '+(m.buffTarget==='self'?'user':'opponent')]]:[])])}<p><b>How to get it on ${esc(p.speciesName)}:</b> ${how}</p></div><button onclick="pop.close()">Close</button>`;pop.showModal()}
 /* long press stats */
 function stats(p){const o=attack(p,{}),L=.7903,hp=Math.floor((p.baseStats.hp+15)*L),def=(p.baseStats.def+15)*L*(/_shadow$/.test(p.speciesId)?5/6:1),tdo=o.dps*hp*def/900,er=Math.pow(o.dps**3*tdo,.25),ed=6*tdo/(6*tdo/o.dps+10);
 return o.s?`<table class="cp">${[['DPS',o.dps.toFixed(2)],['TDO',tdo.toFixed(0)],['ER (rating)',er.toFixed(1)],['eDPS',ed.toFixed(1)],['Attack / Defense / HP',`${p.baseStats.atk} / ${p.baseStats.def} / ${hp}`],['Max CP (Lv 50)',cp(p,50)],['Best moves',o.a.name+' + '+o.b.name]].map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table><small>Calculated by this app: level 40, 15/15/15, boss defense 180. eDPS assumes six of these and a 10 s rejoin. Other sites use other formulas.</small>`:''}
@@ -257,7 +261,7 @@ let j=i+1;const named=typeof out[j]==='string'&&lookup(out[j]);
 if(!named)res.push({n:l.dex.speciesName,src:art(l.dex)})}
 return{res,shiny:new Set(lines.flatMap((l,i)=>/^IMG\|shiny/i.test(l)?lines.slice(i+1,i+4):[]))}}
 function mission(lines){const T=tidy(lines);lines=T.res;let h='',card=null,qty='',text='';
-const tk=[];for(let i=0;i<lines.length;i++){const l=lines[i];if(!l.startsWith('IMG|')){tk.push(l);continue}
+const tk=[];for(let i=0;i<lines.length;i++){const l=lines[i];if(typeof l!=='string'||!l.startsWith('IMG|')){tk.push(l);continue}
 const[,alt,src]=l.split('|');let n=alt;while(typeof lines[i+1]==='string'&&(lines[i+1].toLowerCase().startsWith(alt.toLowerCase())||/^×/.test(lines[i+1]))){const x=lines[++i];n=/^×/.test(x)?n.replace(/ ×.*/,'')+' '+x:x}tk.push({n,src})}
 lines=tk;
 const flushT=()=>{if(text)h+=`<p>${esc(text)}</p>`;text=''},flushC=()=>{if(qty&&card)card.r.push(`<span class="rc">${esc(qty)}</span>`);qty='';if(card){const two=/^Rank/.test(card.t)&&card.r.length===2;h+=`<div class="tk"><b>${esc(card.t)}</b><div>${card.r.map((x,i)=>two?`<span class="trk${i}"><small>${i?'Deluxe':'Basic'}</small>${x}</span>`:x).join('')}</div></div>`}card=null},
@@ -295,3 +299,21 @@ document.documentElement.lang='he';document.documentElement.dir='rtl';walk(docum
 new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?walk(m.target):m.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true,characterData:true});
 for(const f of['prompt','confirm']){const w=window[f].bind(window);window[f]=(q,...a)=>w(HE[q]||q,...a)}}
 {const b=document.createElement('button');b.id='lang';const he=document.documentElement.lang==='he';b.textContent=he?'English':'עברית';b.setAttribute('aria-label',he?'Switch to English':'מעבר לעברית');b.onclick=()=>{localStorage.setItem('go-lang',he?'en':'he');location.reload()};document.querySelector('header h1').appendChild(b)}
+
+function tierRank(t){const n=parseInt((t.match(/\d+/)||[])[0])||0;return(/shadow/i.test(t)?20:0)+(/primal|elite|super|legendary mega/i.test(t)?6:/mega/i.test(t)?4:n||7)}
+const mins=n=>[['','Any '+n],...[100,150,200,250,300].map(v=>[String(v),n[0].toUpperCase()+n.slice(1)+' '+v+'+'])];
+const bulk=p=>{const o=attack(p,{}),tdo=o.dps*(p.baseStats.hp+15)*(p.baseStats.def+15)*.7903**2/900;return{dps:o.dps||0,tdo:tdo||0,edps:o.dps?6*tdo/(6*tdo/o.dps+10):0}};
+const SK={atk:p=>p.baseStats.atk,def:p=>p.baseStats.def,hp:p=>p.baseStats.hp,dps:p=>bulk(p).dps,edps:p=>bulk(p).edps,tdo:p=>bulk(p).tdo,dmg:p=>Math.max(0,...(p.chargedMoves||[]).map(i=>M[i]?.power||0)),spd:p=>-Math.min(1e9,...(p.fastMoves||[]).map(i=>mv(i)?.t*1000||M[i]?.cooldown||1e9))};
+/* CP to level */
+document.addEventListener('input',e=>{if(e.target.id!=='mycp')return;const p=P.find(x=>x.speciesId===$('d').querySelector('[data-cmp]')?.dataset.cmp),v=+e.target.value;if(!p)return;
+const l=Object.keys(CPM).map(Number).sort((a,b)=>a-b).find(l=>cp(p,l,+$('ia').value,+$('ib').value,+$('ic').value)===v);
+if(l){$('lv').value=l;$('lv').dispatchEvent(new Event('change',{bubbles:true}));$('lv').oninput?.()}else if(v>9)$('out').textContent='No level gives that CP with these IVs.'});
+/* compare */
+let CMP=[];
+function compare(){const L=CMP.map(id=>P.find(p=>p.speciesId===id)).filter(Boolean),R=[['Attack',SK.atk],['Defense',SK.def],['Stamina',SK.hp],['Max CP',p=>cp(p,50)],['DPS',SK.dps],['eDPS',SK.edps],['TDO',SK.tdo],['Move damage',SK.dmg]];
+pop.onclick=null;pop.innerHTML=`<h2>Compare</h2><div class="cmp"><table class="cp"><tr><td></td>${L.map(p=>`<td>${pic(art(p))}<b>${esc(p.speciesName)}</b>${types(p).map(icon).join('')}<button data-cmx="${p.speciesId}">✕</button></td>`).join('')}</tr>${R.map(([n,f])=>{const v=L.map(f),top=Math.max(...v);return`<tr><td>${n}</td>${v.map(x=>`<td class="${x===top&&L.length>1?'win':''}">${x?(x%1?x.toFixed(1):x):'—'}</td>`).join('')}</tr>`}).join('')}</table></div><button data-cmc="1">Close</button>`;if(!pop.open)pop.showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+if(s.cmp){CMP=[...CMP.filter(x=>x!==s.cmp),s.cmp].slice(-3);compare()}else if(s.cmx){CMP=CMP.filter(x=>x!==s.cmx);compare()}else if(s.cmc)pop.close();else if(b.id==='cmpb')compare()});
+{const b=document.createElement('button');b.id='cmpb';b.textContent='Compare';document.querySelector('header h1').appendChild(b)}
+/* Hebrew for the new text */
+'Battle stats=נתוני קרב|Add to Compare=הוספה להשוואה|Compare=השוואה|Your CP=ה־CP שלך|Type=סוג|Any attack=כל התקפה|Any defense=כל הגנה|Any stamina=כל סיבולת|Sort: attack=מיון: התקפה|Sort: defense=מיון: הגנה|Sort: stamina=מיון: סיבולת|Sort: DPS=מיון: DPS|Sort: eDPS=מיון: eDPS|Sort: TDO=מיון: TDO|Sort: move damage=מיון: נזק מהלך|Sort: attack speed=מיון: מהירות התקפה|Damage by Mega Level=נזק לפי רמת מגה|Move damage=נזק מהלך|Try again=לנסות שוב'.split('|').forEach(x=>{const[k,v]=x.split('=');HE[k]=v});
