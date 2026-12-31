@@ -58,7 +58,10 @@ const pick=(list,cur)=>`<div class="row">${list.map(([k,n])=>`<button data-sub="
 const rows=(a,f)=>`<div class="grid">${a.map(f).join('')}</div>`,pic=x=>x?`<img alt="" src="${esc(x)}">`:'';
 const find=n=>P.find(p=>p.speciesName.toLowerCase()===n.toLowerCase());
 const BIG={'2.5':'✦ Large Update · New Features ✦','1.5':''};
-const NEWS=[['2.5','Trainer tools',['Menu and filters now open with a button','Copy a search string for any raid boss','Today screen with raids, events and Raid Hour','Best counters from your own collection','Wishlist for the Pokémon you are hunting','Unreleased moved into the drop-down']],
+const NEWS=[['2.8','Release check',['Every Pokémon and form checked for release status']],
+['2.7','Always fresh',['Every raid tier updates from our own robot','Pokémon seen in the game are marked released automatically']],
+['2.6','Up to date',['Raid bosses now follow the event calendar automatically','Fixed released and unreleased Pokémon','Reset filters button','Clearer Raid Hour date']],
+['2.5','Trainer tools',['Menu and filters now open with a button','Copy a search string for any raid boss','Today screen with raids, events and Raid Hour','Best counters from your own collection','Wishlist for the Pokémon you are hunting','Unreleased moved into the drop-down']],
 ['2.2','Data check',['3D buttons and a slimmer menu','Compare with full cards, IVs, levels and a summary','Tier list explains each rank','Raid damage for Plus moves','Fixed Unreleased labels']],
 ['2.1','Battle data',['Battle stats on every Pokémon','Compare Pokémon side by side','Every level and a CP box in the calculator','New Pokédex filters and ordered raid tiers']],
 ['2.0','Hebrew',['The app is now available in Hebrew']],
@@ -84,7 +87,7 @@ set(pick([['all','All'],['missing','Missing'],['caught','Caught'],['shiny','Shin
 else if(tab==='pvp'){const k=sub||'1500';set(pick([['1500','Great'],['2500','Ultra'],['10000','Master']],k)+'<p>Loading…</p>');const r=await get(PV+`rankings/all/overall/rankings-${k}.json`);
 set(pick([['1500','Great'],['2500','Ultra'],['10000','Master']],k)+rows(r.map((x,i)=>({x,i,p:P.find(p=>p.speciesId===x.speciesId)})).filter(o=>o.p&&(!q||o.x.speciesName.toLowerCase().includes(q))).slice(0,60),o=>card(o.p,`#${o.i+1} · ${o.x.score}<br>${o.x.moveset.map(v=>esc(M[v]?.name||v)).join(', ')}<span class="iv">${(v=>`Rank 1 IV <b>${v.iv}</b><span>Atk / Def / Sta</span><br>Level ${v.l} · CP ${v.cp}`)(ivs(o.p,+k))}</span>`)))}
 else if(tab==='tiers')tiers(set);
-else if(tab==='raids'){set('Loading…');const r=await get(SD+'raids.min.json');RB=r;set([...new Set(r.map(x=>x.tier))].sort((a,b)=>tierRank(a)-tierRank(b)).map(tr=>`<h2>${esc(tr)}</h2>`+rows(r.filter(x=>x.tier===tr),x=>`<button class="c ${aura(lookup(x.name))}" ${tint(x.types.map(y=>y.name))} data-i="${r.indexOf(x)}" data-boss="${esc(x.types.map(y=>y.name).join(' '))}" data-name="${esc(x.name)}">${lookup(x.name)&&!/ wearing /.test(x.name)?pic(art(lookup(x.name))):pic(x.image).replace('<img','<img class="big"')}<b>${esc(x.name)}</b><br><span class="ts">${x.types.map(y=>chip(y.name)).join('')}</span><br><span class="w">Weak to<br>${weak(x.types.map(y=>y.name))}</span><small>100%: ${x.combatPower?.normal?.max??'?'} / ${x.combatPower?.boosted?.max??'?'}</small>${x.canBeShiny?shine:''}</button>`)).join(''))}
+else if(tab==='raids'){set('Loading…');const r=await liveRaids(await raidFeed());RB=r;set([...new Set(r.map(x=>x.tier))].sort((a,b)=>tierRank(a)-tierRank(b)).map(tr=>`<h2>${esc(tr)}</h2>`+rows(r.filter(x=>x.tier===tr),x=>`<button class="c ${aura(lookup(x.name))}" ${tint(x.types.map(y=>y.name))} data-i="${r.indexOf(x)}" data-boss="${esc(x.types.map(y=>y.name).join(' '))}" data-name="${esc(x.name)}">${lookup(x.name)&&!/ wearing /.test(x.name)?pic(art(lookup(x.name))):pic(x.image).replace('<img','<img class="big"')}<b>${esc(x.name)}</b><br><span class="ts">${x.types.map(y=>chip(y.name)).join('')}</span><br><span class="w">Weak to<br>${weak(x.types.map(y=>y.name))}</span><small>100%: ${x.combatPower?.normal?.max??'?'} / ${x.combatPower?.boosted?.max??'?'}</small>${x.canBeShiny?shine:''}</button>`)).join(''))}
 else if(tab==='events'){set('Loading…');const r=await (await fetch(SD+'events.min.json?'+Date.now(),{cache:'no-store'})).json(),now=Date.now();
 EV=r.filter(e=>!e.end||new Date(e.end)>now).sort((a,b)=>new Date(a.start)-new Date(b.start));
 const part=(n,on)=>{const h=EV.map((e,i)=>(!e.start||new Date(e.start)<=now)===on?`<button class="ev" data-ev="${i}">${pic(e.image)}<span><b>${esc(e.name)}</b><small>${esc(e.heading)}</small><em>${left(e)}</em></span></button>`:'').join('');return h&&`<h2 class="eh">${n}${on?'<button data-fresh="1">⟳ Refresh</button>':''}</h2>${on?`<small>Updated ${new Date().toLocaleTimeString()}</small>`:''}<div class="evs">${h}</div>`};
@@ -190,7 +193,7 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.prev
 document.addEventListener('dragstart',e=>e.preventDefault());
 fetch('https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon.csv').then(r=>r.ok?r.text():'').then(t=>{t.split('\n').forEach(l=>{const[i,n]=l.split(',');F[n]=i});if(P.length)draw()}).catch(()=>{});
 loadPve();
-get(PV+'gamemaster.json').then(g=>{P=g.pokemon.sort((a,b)=>a.dex-b.dex);fixReleased();g.moves.forEach(x=>M[x.moveId]=x);draw()}).catch(()=>m.textContent='Couldn’t load the game data. Connect to the internet and reload.');
+get(PV+'gamemaster.json').then(g=>{P=g.pokemon.sort((a,b)=>a.dex-b.dex);fixReleased();markSeen();g.moves.forEach(x=>M[x.moveId]=x);draw()}).catch(()=>m.textContent='Couldn’t load the game data. Connect to the internet and reload.');
 
 /* ===== v1.5 ===== */
 /* every picture trimmed of empty space, so all Pokémon fill the same box */
@@ -331,8 +334,20 @@ if(s.pick){slot(+s.i,P.find(p=>p.speciesId===s.pick));compare()}else if(s.cmp){s
 'Battle stats=נתוני קרב|Add to Compare=הוספה להשוואה|Compare=השוואה|Your CP=ה־CP שלך|Type=סוג|Any attack=כל התקפה|Any defense=כל הגנה|Any stamina=כל סיבולת|Sort: attack=מיון: התקפה|Sort: defense=מיון: הגנה|Sort: stamina=מיון: סיבולת|Sort: DPS=מיון: DPS|Sort: eDPS=מיון: eDPS|Sort: TDO=מיון: TDO|Sort: move damage=מיון: נזק מהלך|Sort: attack speed=מיון: מהירות התקפה|Damage by Mega Level=נזק לפי רמת מגה|Move damage=נזק מהלך|Try again=לנסות שוב'.split('|').forEach(x=>{const[k,v]=x.split('=');HE[k]=v});
 
 /* released check: species still unreleased (GameRant list, Nov 2025, less Pyukumuku and Minior) */
-function fixReleased(){const U=new Set('Arceus,Manaphy,Phione,Magearna,Mimikyu,Silvally,Type: Null,Wishiwashi,Zeraora,Alcremie,Arctovish,Arctozolt,Arrokuda,Basculegion,Barraskewda,Blipbug,Calyrex,Coalossal,Carkol,Clobbopus,Copperajah,Cramorant,Chewtle,Cufant,Dottler,Dracovish,Dracozolt,Drednaw,Eiscue,Glastrier,Grapploct,Milcery,Orbeetle,Pincurchin,Rolycoly,Sandaconda,Silicobra,Spectrier,Archaludon,Brambleghast,Bramblin,Brute Bonnet,Capsakid,Chien-Pao,Chi-Yu,Cyclizar,Espathra,Farigiraf,Finizen,Fidough,Flamigo,Flutter Mane,Garganacl,Glimmet,Glimmora,Gouging Fire,Great Tusk,Iron Boulder,Iron Bundle,Iron Crown,Iron Hands,Iron Leaves,Iron Moth,Iron Jugulis,Iron Thorns,Iron Treads,Iron Valiant,Kilowattrel,Klawf,Koraidon,Maschiff,Mabosstiff,Miraidon,Nacli,Naclstack,Orthworm,Palafin,Pecharunt,Rabsca,Raging Bolt,Rellor,Roaring Moon,Sandy Shocks,Scovillain,Scream Tail,Slither Wing,Squawkabilly,Terapagos,Ting-Lu,Veluza,Walking Wake,Wattrel,Wo-Chien'.split(','));
-P.forEach(p=>{if(p.released===false&&!p.speciesName.includes('(')&&!U.has(p.speciesName))p.released=true})}
+function fixReleased(){
+/* checked against Bulbapedia, 19 Dec 2026: 62 species are not out (963 of 1025 are out or dated) */
+const NO=new Set(('Phione,Manaphy,Arceus,Magearna,'+
+'Chewtle,Drednaw,Milcery,Alcremie,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Pincurchin,Eiscue,Calyrex,Glastrier,Spectrier,Basculegion,'+
+'Farigiraf,Capsakid,Scovillain,Rellor,Rabsca,Finizen,Palafin,Cyclizar,Veluza,Great Tusk,Scream Tail,Brute Bonnet,Flutter Mane,Slither Wing,Sandy Shocks,Iron Treads,Iron Bundle,Iron Hands,Iron Jugulis,Iron Moth,Iron Thorns,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Roaring Moon,Iron Valiant,Koraidon,Miraidon,Walking Wake,Iron Leaves,Okidogi,Munkidori,Fezandipiti,Ogerpon,Archaludon,Gouging Fire,Raging Bolt,Iron Boulder,Iron Crown,Terapagos,Pecharunt').split(',')),
+MEGA=new Set('Venusaur,Charizard,Blastoise,Beedrill,Pidgeot,Houndoom,Gengar,Abomasnow,Ampharos,Gyarados,Manectric,Lopunny,Altaria,Slowbro,Absol,Steelix,Aerodactyl,Kangaskhan,Latias,Latios,Scizor,Alakazam,Aggron,Banette,Sceptile,Blaziken,Swampert,Glalie,Salamence,Gardevoir,Kyogre,Groudon,Medicham,Pinsir,Sableye,Tyranitar,Rayquaza,Diancie,Garchomp,Heracross,Lucario,Mawile,Gallade,Audino,Sharpedo,Camerupt,Metagross,Victreebel,Dragonite,Malamar,Falinks,Mewtwo,Skarmory,Raichu,Starmie,Chesnaught,Delphox,Greninja,Staraptor,Chandelure,Clefable'.split(',')),
+FORM=/Meloetta \(Pirouette|Greninja \(Ash|Floette \(Eternal|Necrozma \(Ultra|Zarude \(Dada|Gimmighoul \(Chest|Ursaluna \(Blood|Darmanitan.*Zen|Calyrex/i,
+SOON={'Wishiwashi':'2027-01-19','Type: Null':'2027-02-19','Silvally':'2027-02-19'};
+P.forEach(p=>{const n=p.speciesName,base=n.replace(/ \(.*/,'');
+if(/_shadow$/.test(p.speciesId)){if(NO.has(base)||SOON[base])p.released=false;return}
+if(SOON[base]){p.released=Date.now()>=Date.parse(SOON[base]);p.soon=SOON[base]}
+else if(/_(mega|primal)/.test(p.speciesId)){if(base==='Froslass'){p.released=Date.now()>=Date.parse('2027-01-09');p.soon='2027-01-09'}else p.released=MEGA.has(base)&&!/_z$|\bZ\)/.test(p.speciesId+n)}
+else if(NO.has(base)||FORM.test(n))p.released=false;
+else if(!/Goodra \(Hisui/i.test(n))p.released=true})}
 const PLUS={'Seed Bomb+':150,'Mystical Fire+':140,'Surf+':130,'Volt Tackle+':170,'Zap Cannon+':160,'Drill Peck+':170,'Brick Break+':150,'Liquidation+':180,'Acid Spray+':160,'Psybeam+':170,'Outrage+':185,'Dynamic Punch+':130,'Future Sight+':140,'Brave Bird+':150,'Fell Stinger+':140,'Ominous Wind+':145,'Discharge+':150,'Night Shade+':160,'Dark Pulse+':150};
 /* why is it ranked here */
 let WHY=null;document.addEventListener('click',e=>{const t=e.target.closest('.tr');if(!t){if(!e.target.closest('dialog'))WHY=null;return}const L=[...document.querySelectorAll('.tr')],i=L.indexOf(t),id=x=>x&&P.find(p=>p.speciesId===x.dataset.id);WHY={n:i+1,g:t.dataset.g,top:id(L[0]),up:id(L[i-1]),down:id(L[i+1])}},true);
@@ -347,21 +362,21 @@ const HB=localStorage.getItem('go-lang')==='he',L2=(en,he)=>HB?he:en;
 b.onclick=()=>document.body.classList.toggle('mo');$('nav').addEventListener('click',()=>setTimeout(()=>document.body.classList.remove('mo')));
 const main=$('m'),f=document.createElement('button');f.id='filb';f.onclick=()=>{document.body.classList.toggle('fo');label()};
 const label=()=>{const n=Object.entries(TF).filter(([k,v])=>v&&!['ds','mode','type','cat','sort'].includes(k)).length+(main.querySelector('[data-f].on')&&main.querySelector('[data-f].on').dataset.f!=='all'?1:0),t=L2('Filters','מסננים')+(n?` (${n})`:'')+(document.body.classList.contains('fo')?' ▴':' ▾');if(f.textContent!==t)f.textContent=t};
-const put=()=>{const dex=main.querySelector('#un');document.body.classList.toggle('dx',!!dex);if(dex){if(main.firstChild!==f)main.prepend(f);dex.closest('p').classList.add('cnt');label()}};
+const put=()=>{const dex=main.querySelector('#un');document.body.classList.toggle('dx',!!dex);if(dex){if(main.firstChild!==f)main.prepend(f);dex.closest('p')?.classList.add('cnt');label()}};
 new MutationObserver(put).observe(main,{childList:true});put();
 const t=document.createElement('button');t.id='todayb';t.textContent=L2('Today','היום');t.onclick=()=>today();const n=$('nav'),add=()=>{if(!t.isConnected)n.appendChild(t)};new MutationObserver(add).observe(n,{childList:true});add()}
 /* wishlist */
 let WISH=load('wish',[]);
 const has=(text,name)=>new RegExp('\\b'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(text);
 async function today(){d.onchange=null;show(d,`<div class="row"><button data-close="1">${L2('Close','סגירה')}</button></div><h2>${L2('Today','היום')}</h2><div id="td">${L2('Loading…','טוען…')}</div>`);
-const j=f=>fetch(SD+f+'?'+Date.now()).then(r=>r.json()).catch(()=>null),[r,ev]=await Promise.all([j('raids.min.json'),j('events.min.json')]),el=$('td');if(!el)return;
+const j=f=>fetch(SD+f+'?'+Date.now()).then(r=>r.json()).catch(()=>null),[r0,ev]=await Promise.all([raidFeed().catch(()=>null),j('events.min.json')]),r=r0&&await liveRaids(r0,ev),el=$('td');if(!el)return;
 const now=Date.now(),at=x=>new Date(x).getTime(),left=ms=>{const h=Math.max(1,Math.round(ms/36e5));return h<48?h+L2(' h',' שע׳'):Math.round(h/24)+L2(' days',' ימים')},
 live=(ev||[]).filter(e=>at(e.start)<=now&&at(e.end)>now).sort((a,b)=>at(a.end)-at(b.end)),next=(ev||[]).filter(e=>/raid-hour/.test(e.eventType)&&at(e.end)>now).sort((a,b)=>at(a.start)-at(b.start))[0],
 big=(r||[]).filter(x=>/5|mega|elite|primal/i.test(x.tier)),
 evRow=(e,t)=>`<div class="box td">${pic(e.image)}<b>${esc(e.name)}</b><small>${t}</small></div>`,
 wishes=WISH.map(n=>{const hits=[...(r||[]).filter(x=>has(x.name,n)).map(x=>x.name+' · '+x.tier),...(ev||[]).filter(e=>at(e.end)>now&&has(e.name+' '+JSON.stringify(e.extraData||{}),n)).map(e=>e.name)];return`<div class="box td"><b>★ ${esc(n)}</b><small>${hits.length?hits.map(esc).join('<br>'):L2('Not in current raids or listed events','לא בפשיטות או באירועים הנוכחיים')}</small></div>`}).join('');
 el.innerHTML=(r&&ev?'':`<p>${L2('Some data could not load.','חלק מהנתונים לא נטענו.')}</p>`)+
-`<h3>${L2('Raid Hour','שעת פשיטות')}</h3>${next?evRow(next,at(next.start)>now?L2('Starts in ','מתחיל בעוד ')+left(at(next.start)-now):L2('On now','מתקיים עכשיו')):`<p>${L2('None listed.','אין ברשימה.')}</p>`}
+`<h3>${L2('Next Raid Hour','שעת הפשיטות הבאה')}</h3>${next?evRow(next,at(next.start)>now?new Date(next.start).toLocaleString(HB?'he-IL':'en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' · '+L2('in ','בעוד ')+left(at(next.start)-now):L2('On now','מתקיים עכשיו')):`<p>${L2('None listed.','אין ברשימה.')}</p>`}
 <h3>${L2('Raid bosses','בוסים בפשיטות')}</h3><div class="tdg">${big.map(x=>`<div class="box td">${pic(x.image)}<b>${esc(x.name)}</b><small>100%: ${x.combatPower?.normal?.max??'—'} / ${x.combatPower?.boosted?.max??'—'}</small></div>`).join('')}</div>
 <h3>${L2('Events running','אירועים פעילים')}</h3>${live.slice(0,8).map(e=>evRow(e,L2('Ends in ','מסתיים בעוד ')+left(at(e.end)-now))).join('')}
 <h3>${L2('Wishlist','רשימת משאלות')}</h3>${wishes||`<p>${L2('Star a Pokémon to add it here.','סמנו פוקימון בכוכב כדי להוסיף אותו.')}</p>`}`}
@@ -375,3 +390,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(b.dataset.wish){const n=b.dataset.wish,on=!WISH.includes(n);WISH=on?[...WISH,n]:WISH.filter(x=>x!==n);keep('wish',WISH);b.textContent=on?'★ '+L2('On wishlist','ברשימת המשאלות'):'☆ '+L2('Add to wishlist','הוספה לרשימת המשאלות')}
 else if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).then(()=>b.textContent=L2('Copied ✓','הועתק ✓'),()=>b.textContent=L2('Press and hold the text to copy','לחצו לחיצה ארוכה על הטקסט להעתקה'))}});
 'Trainer tools=כלים למאמנים|✦ Large Update · New Features ✦=✦ עדכון גדול · תכונות חדשות ✦|Menu and filters now open with a button=התפריט והמסננים נפתחים בלחיצה|Copy a search string for any raid boss=העתקת מחרוזת חיפוש לכל בוס פשיטה|Today screen with raids, events and Raid Hour=מסך היום עם פשיטות, אירועים ושעת פשיטות|Best counters from your own collection=היריבים הטובים ביותר מהאוסף שלך|Wishlist for the Pokémon you are hunting=רשימת משאלות לפוקימונים שאתם מחפשים|Unreleased moved into the drop-down=טרם שוחרר עבר לתפריט הנפתח'.split('|').forEach(x=>{const[k,v]=x.split('=');HE[k]=v});
+
+/* raid bosses follow the event calendar, which updates sooner than the boss list */
+async function liveRaids(r,ev){try{ev=ev||await fetch(SD+'events.min.json?'+Date.now()).then(x=>x.json());const now=Date.now(),cur={};
+for(const e of ev){if(e.eventType!=='raid-battles'||/shadow/i.test(e.name)||Date.parse(e.start)>now||Date.parse(e.end)<=now)continue;
+const tier=/mega/i.test(e.name)?'mega':/5-star|five-star/i.test(e.name)?'5':'';if(!tier)continue;
+let list=e.extraData?.raidbattles?.bosses||[];if(!list.length)list=e.name.split(/ in /i)[0].split(/,| and /).map(n=>({name:n.trim()})).filter(x=>x.name);
+for(const b of list){const n=b.name.replace(/\s*(Forme?)\)/i,')'),p=lookup(n)||lookup(n.replace(/^Mega (.+?)( [XY])?$/,(_,a,c)=>a+' (Mega'+(c||'')+')'));
+(cur[tier]??=[]).push({name:n,image:b.image||'',canBeShiny:b.canBeShiny,tier:tier==='mega'?'Mega Raids':'5-Star Raids',types:p?types(p).map(t=>({name:t})):[],combatPower:p?{normal:{max:cp(p,20)},boosted:{max:cp(p,25)}}:{}})}}
+const kind=x=>/shadow/i.test(x.tier+x.name)?'':/mega/i.test(x.tier)?'mega':/^5|5-star|tier 5/i.test(x.tier)?'5':'';
+return[...r.filter(x=>!cur[kind(x)]),...Object.values(cur).flat()]}catch(e){console.error(e);return r}}
+/* reset filters */
+{const main=$('m'),b=document.createElement('button');b.id='rst';b.textContent=L2('↺ Reset Filters','↺ איפוס מסננים');
+b.onclick=()=>{for(const k in TF)TF[k]=k==='mode'?'atk':k==='sort'?'score':'';rt='';rq='';unrel=false;const all=main.querySelector('[data-f="all"]');if(all)all.click();else draw()};
+new MutationObserver(()=>{const at=main.querySelector('.flt,[data-rt]')?.closest('.flt,.pickr');if(at&&!b.isConnected)at.before(b)}).observe(main,{childList:true,subtree:true})}
+'Up to date=הכול מעודכן|Raid bosses now follow the event calendar automatically=בוסי הפשיטות מתעדכנים אוטומטית לפי לוח האירועים|Fixed released and unreleased Pokémon=תוקן הסימון של פוקימונים ששוחררו וטרם שוחררו|Reset filters button=כפתור איפוס מסננים|Clearer Raid Hour date=תאריך ברור יותר לשעת הפשיטות'.split('|').forEach(x=>{const[k,v]=x.split('=');HE[k]=v});
+
+/* our own robot's files; the public feed is the fallback */
+async function raidFeed(){const own=await fetch('raids.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+if(own?.raids?.length&&Date.now()-Date.parse(own.updated)<12096e5)return own.raids;return get(SD+'raids.min.json')}
+async function markSeen(){const names=await fetch('released.json?'+Date.now()).then(r=>r.ok?r.json():[]).catch(()=>[]);let n=0;
+for(const full of names){const name=full.replace(/^Shadow /,'').replace(/\s*Forme?\)/i,')'),p=lookup(name);
+if(p&&p.released===false&&p.speciesName.toLowerCase()===name.toLowerCase()){p.released=true;n++}}
+if(n)draw()}
+'Always fresh=תמיד מעודכן|Every raid tier updates from our own robot=כל דרגות הפשיטה מתעדכנות מהרובוט שלנו|Pokémon seen in the game are marked released automatically=פוקימונים שמופיעים במשחק מסומנים אוטומטית כמשוחררים'.split('|').forEach(x=>{const[k,v]=x.split('=');HE[k]=v});
+
+HE['Release check']='בדיקת שחרורים';HE['Every Pokémon and form checked for release status']='כל פוקימון וכל צורה נבדקו אם שוחררו';

@@ -1,5 +1,14 @@
 # What's new
 
+## 2.8
+- Release status checked for every Pokémon and form.
+
+## 2.7
+- Own robot for every raid tier; releases marked automatically.
+
+## 2.6
+- Raid bosses follow the event calendar, release status fixed, reset filters button, Raid Hour date.
+
 ## 2.5 (Large Update · New Features)
 - Menu and filter buttons, raid search string, Today screen, best from your collection, wishlist.
 
