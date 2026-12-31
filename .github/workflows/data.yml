@@ -1,0 +1,52 @@
+name: Update raids and releases
+on:
+  schedule: [{cron: '7 * * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: bigfoott/ScrapedDuck, ref: master, path: .sd}
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Read Leek Duck
+        run: cd .sd && npm install && node scrape.js
+      - name: Save raids and released list
+        run: |
+          cat > /tmp/save.py <<'PY'
+          import json,glob,re,datetime,sys
+          def read(n):
+              for f in glob.glob('.sd/**/'+n+'.min.json',recursive=True)+glob.glob('.sd/**/'+n+'.json',recursive=True):
+                  if 'node_modules' not in f:
+                      try: return json.load(open(f))
+                      except Exception as x: print(f,x)
+              return []
+          raids=read('raids')
+          if not raids: sys.exit('No raid bosses read: keeping the old file')
+          try: old=json.load(open('raids.json'))
+          except Exception: old={}
+          if old.get('raids')!=raids:
+              json.dump({'updated':datetime.datetime.utcnow().isoformat()+'Z','raids':raids},open('raids.json','w'))
+          try: seen=set(json.load(open('released.json')))
+          except Exception: seen=set()
+          before=set(seen)
+          def walk(x):
+              if isinstance(x,dict):
+                  if isinstance(x.get('name'),str) and x.get('image'): seen.add(x['name'])
+                  for v in x.values(): walk(v)
+              elif isinstance(x,list):
+                  for v in x: walk(v)
+          for n in ('raids','eggs','research','rocketLineups'): walk(read(n))
+          if seen!=before: json.dump(sorted(seen),open('released.json','w'))
+          PY
+          python3 /tmp/save.py
+      - name: Commit if changed
+        run: |
+          rm -rf .sd
+          git config user.name data-bot
+          git config user.email actions@github.com
+          for f in raids.json released.json; do [ -f $f ] && git add $f; done
+          git diff --cached --quiet || (git commit -m 'Update raids and releases' && git pull --rebase && git push)
